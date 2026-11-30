@@ -10,17 +10,51 @@ namespace BeltsBrakes;
 
 internal class Program
 {
-    static ILogger<Program>? _logger;
-
-    class EnabledCases
+    class DemoCase(string name, string prompt, Action<IHost> run)
     {
-        public bool BeltBrakes { get; set; }
-        public bool SpeedWarning { get; set; }
-        public bool CarHorn { get; set; }
-        public bool Sirene { get; set; }
-
-        public bool HasCasesEnabled => BeltBrakes || SpeedWarning || CarHorn || Sirene;
+        public string Name { get; } = name;
+        public string Prompt { get; } = prompt;
+        public bool IsEnabled { get; set; } = false;
+        public Action<IHost> Run { get; } = run;
     }
+
+    static DemoCase[] _demoCases = [
+        new("Belt brakes", 
+            "belt is tighten on sudden brakes", 
+            host => {
+                var bc = host.Services.GetRequiredService<BeltController>();
+                if (!bc.SelectComPort(_logger))
+                    return;
+
+                _logger?.LogInformation("Prepare to calibrate the belts, then press any key...");
+                Console.ReadKey(true);
+
+                if (!bc.PrepareBelt())
+                {
+                    _logger?.LogError("Failed to prepare the system");
+                    return;
+                }
+            }
+        ),
+        new("Car horn", 
+            "a sound is played upon pressing steering button [1] middle top-right: car horn", 
+            host => host.Services.GetRequiredService<SpeedWarnSignController>()
+        ),
+        new("Speed warning", 
+            "the following sign is shown in the left mirror when speed exceeds [1] 15m/s: warning, [2] 19m/s: critical", 
+            host => host.Services.GetRequiredService<CarHornController>()
+        ),
+        new("Sirene", 
+            "a sound is played upon pressing a StreamDeck button [1] blue: around the room, [2] pink: around the seat", 
+            host => host.Services.GetRequiredService<SireneController>()
+        ),
+        new("Hand gesturing zone", 
+            "a sound is played when the hand stays in the gesturing zone longer than 1 second", 
+            host => host.Services.GetRequiredService<HandGesturingZoneController>()
+        ),
+    ];
+
+    static ILogger<Program>? _logger;
 
     static async Task Main(string[] args)
     {
@@ -52,23 +86,10 @@ internal class Program
         Console.WriteLine("Enabled effects (type Y to enable all):");
 
         bool acceptAll = false;
-        var enabledCases = new EnabledCases
-        {
-            BeltBrakes = PromptEffect(
-                "belt is tighten on sudden brakes",
-                ref acceptAll),
-            CarHorn = PromptEffect(
-                "a sound is played upon pressing steering button [1] middle top-right: car horn",
-                ref acceptAll),
-            SpeedWarning = PromptEffect(
-                "the following sign is shown in the left mirror when speed exceeds [1] 15m/s: warning, [2] 19m/s: critical",
-                ref acceptAll),
-            Sirene = PromptEffect(
-                "a sound is played upon pressing a StreamDeck button [1] blue: around the room, [2] pink: around the seat",
-                ref acceptAll)
-        };
+        foreach (var demoCase in _demoCases)
+            PromptEffect(demoCase, ref acceptAll);
 
-        if (!enabledCases.HasCasesEnabled)
+        if (!_demoCases.Any(dc => dc.IsEnabled))
             return;
 
         Console.WriteLine();
@@ -84,6 +105,7 @@ internal class Program
                 ..SpeedWarnSignController.RequiredGrpcClients,
                 ..CarHornController.RequiredGrpcClients,
                 ..SireneController.RequiredGrpcClients,
+                ..HandGesturingZoneController.RequiredGrpcClients,
             ];
             requiredClients = requiredClients.Distinct().ToArray();
             if (!communicator.CheckClientAvailablility(requiredClients))
@@ -97,28 +119,9 @@ internal class Program
             return;
         }
 
-        if (enabledCases.BeltBrakes)
-        {
-            var bc = host.Services.GetRequiredService<BeltController>();
-            if (!bc.SelectComPort(_logger))
-                return;
-
-            _logger.LogInformation("Prepare to calibrate the belts, then press any key...");
-            Console.ReadKey(true);
-
-            if (!bc.PrepareBelt())
-            {
-                _logger.LogError("Failed to prepare the system");
-                return;
-            }
-        }
-
-        if (enabledCases.SpeedWarning)
-            host.Services.GetRequiredService<SpeedWarnSignController>();
-        if (enabledCases.CarHorn)
-            host.Services.GetRequiredService<CarHornController>();
-        if (enabledCases.Sirene)
-            host.Services.GetRequiredService<SireneController>();
+        foreach (var demoCase in _demoCases)
+            if (demoCase.IsEnabled)
+                demoCase.Run(host);
 
         communicator.Start();
 
@@ -147,6 +150,7 @@ internal class Program
         services.AddSingleton<DrivingClient>();
         services.AddSingleton<SoundPlayerClient>();
         services.AddSingleton<StreamDeckClient>();
+        services.AddSingleton<LeapMotionClient>();
 
         services.AddSingleton<Communicator>();
 
@@ -154,6 +158,7 @@ internal class Program
         services.AddSingleton<SpeedWarnSignController>();
         services.AddSingleton<CarHornController>();
         services.AddSingleton<SireneController>();
+        services.AddSingleton<HandGesturingZoneController>();
     }
 
     private static async Task<bool> CheckCoreVersion(
@@ -193,20 +198,18 @@ internal class Program
         return true;
     }
 
-    private static bool PromptEffect(string prompt, ref bool acceptAll)
+    private static void PromptEffect(DemoCase demoCase, ref bool acceptAll)
     {
         var c = '\0';
 
-        Console.Write($" - {prompt}" + (acceptAll ? "[Y] " : " [Y/n] "));
+        Console.Write($" - {demoCase.Prompt}" + (acceptAll ? "[Y] " : " [Y/n] "));
         if (!acceptAll)
         {
             c = Console.ReadKey(true).KeyChar;
             acceptAll = c == 'Y';
         }
 
-        var isAccepted = c == 'y' || c == '\n' || c == '\r' || acceptAll;
-        Console.WriteLine(isAccepted ? "+" : "-");
-
-        return isAccepted;
+        demoCase.IsEnabled = c == 'y' || c == '\n' || c == '\r' || acceptAll;
+        Console.WriteLine(demoCase.IsEnabled ? "+" : "-");
     }
 }

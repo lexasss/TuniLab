@@ -1,6 +1,7 @@
 ﻿using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Microsoft.Extensions.Options;
+using System.Transactions;
 
 namespace GrpcClients;
 
@@ -53,9 +54,44 @@ public sealed class LeapMotionClient
         if (!_isAvailable)
             return;
 
+        if (config != LeapMotion.ConfigType.Custom)
+            _client.Configure(new LeapMotion.Configuration()
+            {
+                Config = config
+            });
+    }
+
+    public void Configure(
+        Common.Vector proximityBoxCorner1,
+        Common.Vector proximityBoxCorner2)
+    {
+        if (!_isAvailable)
+            return;
+
         _client.Configure(new LeapMotion.Configuration()
         {
-            Config = config
+            Config = LeapMotion.ConfigType.Custom,
+            ProximityBoxCorner1 = proximityBoxCorner1,
+            ProximityBoxCorner2 = proximityBoxCorner2
+        });
+    }
+
+    public void Configure(
+        Common.Vector proximityBoxCorner1,
+        Common.Vector proximityBoxCorner2,
+        Common.Vector translation,
+        Common.Vector scale)
+    {
+        if (!_isAvailable)
+            return;
+
+        _client.Configure(new LeapMotion.Configuration()
+        {
+            Config = LeapMotion.ConfigType.Custom,
+            ProximityBoxCorner1 = proximityBoxCorner1,
+            ProximityBoxCorner2 = proximityBoxCorner2,
+            Translation = translation,
+            Scale = scale
         });
     }
 
