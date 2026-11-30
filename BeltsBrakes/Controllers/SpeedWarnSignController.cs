@@ -2,7 +2,7 @@
 
 namespace BeltsBrakes;
 
-internal class SpeedWarnSignController : IDisposable
+internal class SpeedWarnSignController : IController
 {
     public static Type[] RequiredGrpcClients => [
         typeof(CarlaClient),
@@ -57,6 +57,7 @@ internal class SpeedWarnSignController : IDisposable
     public void Dispose()
     {
         _screenClient.Hide(null);
+        _screenClient.Dispose();
     }
 
     #region Internal

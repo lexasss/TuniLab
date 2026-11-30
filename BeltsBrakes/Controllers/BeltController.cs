@@ -1,6 +1,5 @@
 ﻿using GrpcClients;
 using Microsoft.Extensions.Logging;
-using TensionR;
 
 namespace BeltsBrakes;
 
@@ -33,12 +32,12 @@ internal class BeltController : IController
                     _beltTension = (int)Math.Clamp(
                         (-gforce + GForceThreshold) / GForceAbsMaximum * BeltTensionMaximum,
                         0, BeltTensionMaximum);
-                    tensionRClient.SetTension(_beltTension, Side.Both);
+                    tensionRClient.SetTension(_beltTension, TensionR.Side.Both);
                 }
                 else if (_beltTension > 0)
                 {
                     _beltTension = 0;
-                    tensionRClient.SetTension(_beltTension, Side.Both);
+                    tensionRClient.SetTension(_beltTension, TensionR.Side.Both);
                 }
             }
         };
@@ -121,6 +120,12 @@ internal class BeltController : IController
         }
 
         return _isBeltEnabled;
+    }
+
+    public void Dispose()
+    {
+        _tensionR.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     #region Internal

@@ -43,10 +43,11 @@ public sealed class SmartEyeClient
         _ = _client.Stop(new Empty());
     }
 
-    public async Task<bool> ConfigureAsync(
-        string ip,
-        SmartEye.IntersectionSource intersectionSource,
-        bool useFilteredData)
+    public async Task<bool> ConfigureAndConnectAsync(
+        string ip, 
+        bool useFilteredData = true,
+        SmartEye.IntersectionSource intersectionSource = SmartEye.IntersectionSource.Gaze,
+        SmartEye.PlaneMappingMode mappingMode = SmartEye.PlaneMappingMode.Closest)
     {
         if (!_isAvailable)
             return false;
@@ -54,10 +55,10 @@ public sealed class SmartEyeClient
         var result = await _client.ConfigureAsync(new SmartEye.Configuration()
         {
             Ip = ip,
-            Port = SmartEye.Consts.DefaultPort,
+            Port = SmartEye.Constants.DefaultPort,
             IntersectionSource = intersectionSource,
             UseFilteredData = useFilteredData,
-            PlaneMappingMode = SmartEye.PlaneMappingMode.Closest
+            PlaneMappingMode = mappingMode
         });
         return result.Value;
     }

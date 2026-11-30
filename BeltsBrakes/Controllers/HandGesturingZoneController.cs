@@ -2,7 +2,7 @@
 
 namespace BeltsBrakes;
 
-internal class HandGesturingZoneController : IDisposable
+internal class HandGesturingZoneController : IController
 {
     public static Type[] RequiredGrpcClients => [
         typeof(SoundPlayerClient),
@@ -38,14 +38,14 @@ internal class HandGesturingZoneController : IDisposable
         };
 
         _timer.Elapsed += (s, e) =>
-        {
             _ = _soundPlayerClient.PlayFile(_fileIn);
-        };
     }
 
     public void Dispose()
     {
         _timer.Dispose();
+        _soundPlayerClient.Dispose();
+        _leapMotionClient.Dispose();
         GC.SuppressFinalize(this);
     }
 
@@ -67,7 +67,9 @@ internal class HandGesturingZoneController : IDisposable
 
     readonly SoundPlayerClient _soundPlayerClient;
     readonly LeapMotionClient _leapMotionClient;
-    readonly System.Timers.Timer _timer = new(1000) { AutoReset = false };
+    readonly System.Timers.Timer _timer = new(1000) { 
+        AutoReset = false 
+    };
 
     readonly SoundPlayer.FileDescription _fileIn = new()
     {

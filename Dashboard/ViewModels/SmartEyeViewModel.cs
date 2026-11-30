@@ -51,8 +51,8 @@ public partial class SmartEyeViewModel : ObservableObject
         IsConnecting = true;
         ConnectionButtonText = "Wait...";
 
-        var isConnected = await _client.ConfigureAsync(
-            Ip, IntersectionSource, UseFilteredData);
+        var isConnected = await _client.ConfigureAndConnectAsync(
+            Ip, UseFilteredData, IntersectionSource);
         IsConnecting = false;
 
         ConnectionButtonText = isConnected ? "Connected" : "Connect";

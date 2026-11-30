@@ -2,7 +2,7 @@
 
 namespace BeltsBrakes.Controllers;
 
-internal class CarHornController
+internal class CarHornController : IController
 {
     public static Type[] RequiredGrpcClients => [
         typeof(SoundPlayerClient),
@@ -40,6 +40,13 @@ internal class CarHornController
                 _isHornButtonPressed = e.TopRightButton2.IsPressed;
             }
         };
+    }
+
+    public void Dispose()
+    {
+        _soundPlayerClient.Dispose();
+        _drivingClient.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     #region Internal

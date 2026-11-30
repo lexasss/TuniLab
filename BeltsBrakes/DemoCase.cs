@@ -1,0 +1,33 @@
+﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+namespace BeltsBrakes;
+
+interface IDemoCase<out T> where T : IController
+{
+    string Name { get; }
+    string Prompt { get; }
+    bool IsEnabled { get; set; }
+    T? Controller { get; }
+    Type[] RequiredGrpcClients => T.RequiredGrpcClients;
+    void Run(IHost host);
+}
+
+class DemoCase<T>(string name, string prompt,
+        Action<T>? extraAction = null)
+    : IDemoCase<T>
+    where T : IController
+{
+    public string Name { get; } = name;
+    public string Prompt { get; } = prompt;
+    public bool IsEnabled { get; set; } = false;
+    public T? Controller { get; private set; }
+
+    public void Run(IHost host)
+    {
+        Controller = host.Services.GetRequiredService<T>();
+        if (_extraAction != null)
+            _extraAction(Controller);
+    }
+
+    Action<T>? _extraAction = extraAction;
+}

@@ -10,14 +10,18 @@ internal class Communicator
         ScreenClient screenClient,
         DrivingClient drivingClient,
         SoundPlayerClient soundPlayerClient,
-        StreamDeckClient streamDeckClient)
+        StreamDeckClient streamDeckClient,
+        LeapMotionClient leapMotionClient,
+        SmartEyeClient smartEyeClient)
     {
         _carla = carlaClient;
         _tensionR = tensionRClient;
         _screen = screenClient;
         _driving = drivingClient;
         _soundPlayer = soundPlayerClient;
-        _streamDeckClient = streamDeckClient;
+        _streamDeck = streamDeckClient;
+        _leapMotion = leapMotionClient;
+        _smartEye = smartEyeClient;
     }
 
     public bool CheckClientAvailablility(Type[] requiredClientTypes)
@@ -30,14 +34,16 @@ internal class Communicator
                 _screen,
                 _driving,
                 _soundPlayer,
-                _streamDeckClient
+                _streamDeck,
+                _leapMotion,
+                _smartEye,
             ];
 
             var requiredClients = allClients.Where(c => 
                 requiredClientTypes.Contains(c.GetType())
             );
 
-            Wait(() => requiredClients.All(client => client.IsAvailable));
+            WaitUntilAllConditionsMet(() => requiredClients.All(client => client.IsAvailable));
         }
         catch
         {
@@ -52,6 +58,8 @@ internal class Communicator
         _carla.SetStreamingFields(["speed", "gforce_longitudinal"]);
         _carla.Start();
         _driving.Start();
+        _smartEye.Start();
+        // no need to start LeapMotion, as we not need raw data streaming
     }
 
     public void Stop()
@@ -61,6 +69,7 @@ internal class Communicator
         _driving.Stop();
         _screen.Hide();     // hides all visible media
         _soundPlayer.Stop();
+        _smartEye.Stop();
     }
 
     #region Internal
@@ -70,9 +79,11 @@ internal class Communicator
     readonly ScreenClient _screen;
     readonly DrivingClient _driving;
     readonly SoundPlayerClient _soundPlayer;
-    readonly StreamDeckClient _streamDeckClient;
+    readonly StreamDeckClient _streamDeck;
+    readonly LeapMotionClient _leapMotion;
+    readonly SmartEyeClient _smartEye;
 
-    private static void Wait(Func<bool> condition, int timeoutMs = 5000)
+    private static void WaitUntilAllConditionsMet(Func<bool> condition, int timeoutMs = 5000)
     {
         var startTime = DateTime.Now;
         while (!condition())

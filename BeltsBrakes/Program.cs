@@ -10,48 +10,40 @@ namespace BeltsBrakes;
 
 internal class Program
 {
-    class DemoCase(string name, string prompt, Action<IHost> run)
-    {
-        public string Name { get; } = name;
-        public string Prompt { get; } = prompt;
-        public bool IsEnabled { get; set; } = false;
-        public Action<IHost> Run { get; } = run;
-    }
-
-    static DemoCase[] _demoCases = [
-        new("Belt brakes", 
-            "belt is tighten on sudden brakes", 
-            host => {
-                var bc = host.Services.GetRequiredService<BeltController>();
-                if (!bc.SelectComPort(_logger))
+    static readonly IDemoCase<IController>[] _demoCases = [
+        new DemoCase<BeltController>("Belt brakes", 
+            "belt is tighten on sudden brakes",
+            ctrl => {
+                if (!ctrl.SelectComPort(_logger))
                     return;
 
                 _logger?.LogInformation("Prepare to calibrate the belts, then press any key...");
                 Console.ReadKey(true);
 
-                if (!bc.PrepareBelt())
+                if (!ctrl.PrepareBelt())
                 {
                     _logger?.LogError("Failed to prepare the system");
                     return;
                 }
             }
         ),
-        new("Car horn", 
-            "a sound is played upon pressing steering button [1] middle top-right: car horn", 
-            host => host.Services.GetRequiredService<SpeedWarnSignController>()
-        ),
-        new("Speed warning", 
-            "the following sign is shown in the left mirror when speed exceeds [1] 15m/s: warning, [2] 19m/s: critical", 
-            host => host.Services.GetRequiredService<CarHornController>()
-        ),
-        new("Sirene", 
-            "a sound is played upon pressing a StreamDeck button [1] blue: around the room, [2] pink: around the seat", 
-            host => host.Services.GetRequiredService<SireneController>()
-        ),
-        new("Hand gesturing zone", 
-            "a sound is played when the hand stays in the gesturing zone longer than 1 second", 
-            host => host.Services.GetRequiredService<HandGesturingZoneController>()
-        ),
+        new DemoCase<SpeedWarnSignController>("Car horn", 
+            "a sound is played upon pressing steering button [1] middle top-right: car horn"),
+        new DemoCase<CarHornController>("Speed warning", 
+            "the following sign is shown in the left mirror when speed exceeds [1] 15m/s: warning, [2] 19m/s: critical"),
+        new DemoCase<SireneController>("Sirene", 
+            "a sound is played upon pressing a StreamDeck button [1] blue: around the room, [2] pink: around the seat"),
+        new DemoCase<HandGesturingZoneController>("Hand gesturing zone", 
+            "a sound is played when the hand stays in the gesturing zone longer than 1 second"),
+        new DemoCase<CentralConsoleScreenController>("Long gaze-off detector",
+            "a sound is played when gaze is directed to central console for longer than 2.5 seconds",
+            ctrl => {
+                ctrl.ConnectionAttempt += (s, e) => {
+                    if (!e) {
+                        Console.WriteLine("Cannot connect to Smart Eye.");
+                    }
+                };
+            }),
     ];
 
     static ILogger<Program>? _logger;
@@ -100,14 +92,10 @@ internal class Program
         {
             communicator = host.Services.GetRequiredService<Communicator>();
 
-            Type[] requiredClients = [
-                ..BeltController.RequiredGrpcClients,
-                ..SpeedWarnSignController.RequiredGrpcClients,
-                ..CarHornController.RequiredGrpcClients,
-                ..SireneController.RequiredGrpcClients,
-                ..HandGesturingZoneController.RequiredGrpcClients,
-            ];
-            requiredClients = requiredClients.Distinct().ToArray();
+            Type[] requiredClients = _demoCases
+                .SelectMany(dc => dc.RequiredGrpcClients)
+                .Distinct()
+                .ToArray();
             if (!communicator.CheckClientAvailablility(requiredClients))
             {
                 throw new InvalidOperationException("One or more required clients are not available.");
@@ -129,6 +117,9 @@ internal class Program
         Console.ReadKey(true);
 
         communicator.Stop();
+
+        foreach (var dc in _demoCases)
+            dc.Controller?.Dispose();
     }
 
     private static void ConfigureServices(
@@ -151,6 +142,7 @@ internal class Program
         services.AddSingleton<SoundPlayerClient>();
         services.AddSingleton<StreamDeckClient>();
         services.AddSingleton<LeapMotionClient>();
+        services.AddSingleton<SmartEyeClient>();
 
         services.AddSingleton<Communicator>();
 
@@ -159,6 +151,7 @@ internal class Program
         services.AddSingleton<CarHornController>();
         services.AddSingleton<SireneController>();
         services.AddSingleton<HandGesturingZoneController>();
+        services.AddSingleton<CentralConsoleScreenController>();
     }
 
     private static async Task<bool> CheckCoreVersion(
@@ -198,7 +191,7 @@ internal class Program
         return true;
     }
 
-    private static void PromptEffect(DemoCase demoCase, ref bool acceptAll)
+    private static void PromptEffect(IDemoCase<IController> demoCase, ref bool acceptAll)
     {
         var c = '\0';
 

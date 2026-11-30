@@ -2,7 +2,7 @@
 
 namespace BeltsBrakes;
 
-internal class SireneController
+internal class SireneController : IController
 {
     public static Type[] RequiredGrpcClients => [
         typeof(SoundPlayerClient),
@@ -36,16 +36,12 @@ internal class SireneController
         };
     }
 
-    /*public void Test()
+    public void Dispose()
     {
-        if (_cabinSoundDevice == null)
-        {
-            var devices = _soundPlayerClient.GetDevices().Items.ToArray();
-            _cabinSoundDevice = InitSoundDeviceDevice(devices, "test", 2, "Logitech");
-        }
-        if (!(_cabinSoundDevice?.IsPlaying ?? true))
-            _ = PlayCircularSound(_cabinSoundDevice, async (sd) => await StartFilePlayback(sd, _fileCounting));
-    }*/
+        _soundPlayerClient.Dispose();
+        _streamDeckClient.Dispose();
+        GC.SuppressFinalize(this);
+    }
 
     #region Internal
 
