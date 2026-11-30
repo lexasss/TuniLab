@@ -6,6 +6,8 @@
 
   <ItemGroup>
     <PackageReference Include="DirectN" NoWarn="NU1701" />
+    <PackageReference Include="System.Management" />
+    <PackageReference Include="System.IO.Ports" />
   </ItemGroup>
 
 </Project>

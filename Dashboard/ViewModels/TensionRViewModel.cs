@@ -25,15 +25,14 @@ public partial class TensionRViewModel : ObservableObject
     [ObservableProperty]
     public partial int Tension { get; set; } = 0;
     [ObservableProperty]
-    public partial TensionR.Side Side { get; set; } = 
-        TensionR.Side.Both;
+    public partial TensionR.Side Side { get; set; } =  TensionR.Side.Both;
     [ObservableProperty]
-    public partial COMUtils.Port? ComPort { get; set; } = null;
+    public partial global::Tools.Com.Port? ComPort { get; set; } = null;
 
     public string CalibrateButtonText => IsCalibrating 
         ? "Calibrating" 
         : "Calibrate";
-    public ObservableCollection<COMUtils.Port> ComPorts { get; } = [];
+    public ObservableCollection<global::Tools.Com.Port> ComPorts { get; } = [];
 
     public TensionRViewModel(GrpcClients.TensionRClient tensionRClient)
     {
@@ -88,7 +87,7 @@ public partial class TensionRViewModel : ObservableObject
             });
         };
 
-        foreach (var port in _comUtils.Ports)
+        foreach (var port in global::Tools.Com.Ports)
             ComPorts.Add(port);
 
         Task.Run(async () =>
@@ -103,7 +102,7 @@ public partial class TensionRViewModel : ObservableObject
     const string TENSIONR_PORT_DESCRIPTION = "Silicon Labs CP210x USB to UART Bridge";
 
     readonly GrpcClients.TensionRClient _client;
-    readonly COMUtils _comUtils = new();
+    readonly global::Tools.Com _comUtils = new();
 
     [RelayCommand]
     private void Connect()
@@ -140,7 +139,7 @@ public partial class TensionRViewModel : ObservableObject
         _client.SetTension(value, Side);
     }
 
-    partial void OnComPortChanged(COMUtils.Port? value)
+    partial void OnComPortChanged(global::Tools.Com.Port? value)
     {
         if (value == null && IsConnected)
         {

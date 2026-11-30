@@ -21,10 +21,7 @@ internal class BeltController : IController
     {
         _tensionR = tensionRClient;
 
-        foreach (var port in _comUtils.Ports)
-            _comPorts.Add(port);
-
-        _beltComPort = _comPorts.FirstOrDefault(port =>
+        _beltComPort = Tools.Com.Ports.FirstOrDefault(port =>
             port.Description?.Contains(TENSIONR_PORT_DESCRIPTION) ?? false);
 
         carlaClient.DataUpdated += (s, e) =>
@@ -62,11 +59,12 @@ internal class BeltController : IController
 
     public bool SelectComPort(ILogger? logger)
     {
+        var ports = Tools.Com.Ports;
+
         Console.WriteLine("COM ports:");
-        foreach (var port in _comPorts)
-        {
+        foreach (var port in ports)
             Console.WriteLine($"  - {port.Name}: {port.Description}");
-        }
+
         Console.Write($"Belt COM port: {_beltComPort?.Name ?? ""}");
         var input = Console.ReadLine()?.Trim();
 
@@ -78,7 +76,7 @@ internal class BeltController : IController
         {
             input = input.Trim().ToUpper();
             string comPortName = input.StartsWith("COM", StringComparison.CurrentCultureIgnoreCase) ? input : $"COM{input}";
-            var port = _comPorts.FirstOrDefault(p => p.Name == comPortName);
+            var port = ports.FirstOrDefault(p => p.Name == comPortName);
             if (port != null)
             {
                 _beltComPort = port;
@@ -130,10 +128,8 @@ internal class BeltController : IController
     const string TENSIONR_PORT_DESCRIPTION = "Silicon Labs CP210x USB to UART Bridge";
 
     readonly TensionRClient _tensionR;
-    readonly COMUtils _comUtils = new();
-    readonly List<COMUtils.Port> _comPorts = [];
 
-    COMUtils.Port? _beltComPort;
+    Tools.Com.Port? _beltComPort;
     bool _isBeltConnected = false;
     bool _isBeltCalibrated = false;
     bool _isBeltEnabled = false;

@@ -2,12 +2,12 @@
 using System.Management;
 using System.Text.RegularExpressions;
 
-namespace Dashboard;
+namespace Tools;
 
 /// <summary>
 /// COM port utils: list of available ports, and firing events when this list changes.
 /// </summary>
-public partial class COMUtils : IDisposable
+public partial class Com : IDisposable
 {
     /// <summary>
     /// Port descriptor
@@ -32,9 +32,9 @@ public partial class COMUtils : IDisposable
     /// <summary>
     /// List of all COM ports in the system
     /// </summary>
-    public Port[] Ports => GetAvailableCOMPorts();
+    public static Port[] Ports => GetAvailableCOMPorts();
 
-    public COMUtils()
+    public Com()
     {
         Listen("__InstanceCreationEvent", "Win32_USBControllerDevice", ActionType.Inserted);    // Win32_SerialPort
         Listen("__InstanceDeletionEvent", "Win32_USBControllerDevice", ActionType.Removed);
@@ -52,9 +52,6 @@ public partial class COMUtils : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    public Port? FindByDescription(string description) =>
-        Ports.FirstOrDefault(port => port.Description?.Contains(description) ?? false);
-
     #region Internal
 
     private enum ActionType
@@ -63,7 +60,7 @@ public partial class COMUtils : IDisposable
         Removed
     }
 
-    readonly List<Port> _cachedPorts = [];
+    readonly static List<Port> _cachedPorts = [];
 
     readonly List<ManagementEventWatcher> _watchers = [];
 
@@ -123,7 +120,7 @@ public partial class COMUtils : IDisposable
         }
     }
 
-    private Port[] GetAvailableCOMPorts()
+    private static Port[] GetAvailableCOMPorts()
     {
         var portNames = SerialPort.GetPortNames();
 
