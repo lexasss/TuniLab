@@ -42,6 +42,9 @@ internal class Program
                     if (!e) {
                         Console.WriteLine("Cannot connect to Smart Eye.");
                     }
+                    else {
+                        Console.WriteLine("Connected to Smart Eye.");
+                    }
                 };
             }),
     ];

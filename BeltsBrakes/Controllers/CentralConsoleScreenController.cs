@@ -56,8 +56,8 @@ internal class CentralConsoleScreenController : IController
 
     #region Internal
 
-    const string SE_IP = "153.1.65.230";
-    const string SE_PLANE_NAME = "Left mirror";
+    const string SE_IP = "192.168.0.101";
+    const string SE_PLANE_NAME = "CentralConsole";
     const int LONG_GAZE_THRESHOLD = 2500;
 
     readonly SoundPlayerClient _soundPlayerClient;
@@ -74,7 +74,7 @@ internal class CentralConsoleScreenController : IController
         Frequency = 440,
         Gain = 1,
         PulseDuration = 0,
-        TotalDuration = 0
+        TotalDuration = 300
     };
 
     private async Task<bool> Connect()

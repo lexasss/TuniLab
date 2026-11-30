@@ -2,7 +2,7 @@
   "Carla": {
     "Ip": "127.0.0.1",
     "Port": 20777,
-    "IsEmulating": true,
+    "IsEmulating": false,
     "IsVerbose": false
   }
 }

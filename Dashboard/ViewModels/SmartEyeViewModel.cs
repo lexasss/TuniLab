@@ -15,7 +15,7 @@ public partial class SmartEyeViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsLogging { get; set; } = false;
     [ObservableProperty]
-    public partial string Ip { get; set; } = "127.0.0.1";
+    public partial string Ip { get; set; } = "192.168.0.101";
     [ObservableProperty]
     public partial SmartEye.IntersectionSource IntersectionSource { get; set; } = 
         SmartEye.IntersectionSource.Gaze;
