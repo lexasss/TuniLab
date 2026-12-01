@@ -23,16 +23,21 @@ internal class Service<T> : IDisposable
         IServerStreamWriter<T> responseStream,
         ServerCallContext context)
     {
-        while (_isActive && !context.CancellationToken.IsCancellationRequested)
+        try
         {
-            await Task.Delay(Constants.EVENT_CHECK_INTERVAL);
-
-            if (_events.Count > 0)
+            while (_isActive && !context.CancellationToken.IsCancellationRequested)
             {
-                var evt = _events.Dequeue();
-                await responseStream.WriteAsync(evt);
+                await Task.Delay(Constants.EVENT_CHECK_INTERVAL);
+
+                if (_events.Count > 0)
+                {
+                    var evt = _events.Dequeue();
+                    await responseStream.WriteAsync(evt);
+                }
             }
         }
+        catch
+        { }
     }
 
     public virtual void Dispose()

@@ -185,8 +185,7 @@ internal class CameraService :
         ServerCallContext context)
     {
         if (_camera == null)
-            throw new RpcException(
-                new Status(StatusCode.NotFound, "Camera not yet selected."));
+            return Task.FromResult(new Proto.Camera());
 
         return Task.FromResult(new Proto.Camera()
         {

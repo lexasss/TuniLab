@@ -51,11 +51,11 @@ public partial class SmartEyeViewModel : ObservableObject
         IsConnecting = true;
         ConnectionButtonText = "Wait...";
 
-        var isConnected = await _client.ConnectAsync(
+        IsConnected = await _client.ConnectAsync(
             Ip, UseFilteredData, IntersectionSource);
         IsConnecting = false;
 
-        ConnectionButtonText = isConnected ? "Connected" : "Connect";
+        ConnectionButtonText = "Connect";
     }
 
     [RelayCommand]

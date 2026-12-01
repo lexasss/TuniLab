@@ -24,6 +24,21 @@ internal class CentralConsoleScreen : IController, IDisposable
                 : "disconnected"));
         _smartEye.IntersectionChanged += (s, e) =>
         {
+            if (e.Name == SE_PLANE_NAME)
+            {
+                _accumulatedTime += 10;
+                if (_accumulatedTime >= LONG_GAZE_THRESHOLD)
+                {
+                    _accumulatedTime = 0;
+                    _ = _soundPlayer.PlayTone(_tone440);
+                }
+            }
+            else
+            {
+                _accumulatedTime = Math.Max(0, _accumulatedTime - 10);
+            }
+
+            /*
             if (e.Name == SE_PLANE_NAME && !_isLookingAt)
             {
                 _isLookingAt = true;
@@ -33,7 +48,7 @@ internal class CentralConsoleScreen : IController, IDisposable
             {
                 _isLookingAt = false;
                 _timer.Stop();
-            }
+            }*/
         };
 
         if (_smartEye.IsAvailable)
@@ -64,7 +79,8 @@ internal class CentralConsoleScreen : IController, IDisposable
         AutoReset = false 
     };
 
-    bool _isLookingAt = false;
+    //bool _isLookingAt = false;
+    int _accumulatedTime = 0;
 
     readonly SoundPlayer.ToneDescription _tone440 = new()
     {

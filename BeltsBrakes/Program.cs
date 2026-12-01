@@ -27,11 +27,11 @@ internal class Program
                 }
             }
         ),
-        new DemoCase<SpeedWarnSign>("Car horn", 
+        new DemoCase<CarHorn>("Car horn", 
             "a sound is played upon pressing steering button [1] middle top-right: car horn"),
         new DemoCase<CarTurnLights>("Car turn lights", 
             "turn lights and sound are activated upon pulling the turn signal levers"),
-        new DemoCase<CarHorn>("Speed warning", 
+        new DemoCase<SpeedWarnSign>("Speed warning", 
             "the following sign is shown in the left mirror when speed exceeds [1] 15m/s: warning, [2] 19m/s: critical"),
         new DemoCase<RollingSirene>("Sirene", 
             "a sound is played upon pressing a StreamDeck button [1] blue: around the room, [2] pink: around the seat"),

@@ -50,7 +50,7 @@ internal class CarTurnLights : IController
         };
 
         var screens = _screen.GetScreens().Items.ToArray();
-        _mainScreen = screens.FirstOrDefault(item => item.Name == "Windshield") ?? screens.FirstOrDefault();
+        _mainScreen = screens.FirstOrDefault(item => item.Name == "Main") ?? screens.FirstOrDefault();
 
         _screen.MediaHidden += (s, e) =>
         {
@@ -62,11 +62,11 @@ internal class CarTurnLights : IController
 
     enum Direction { Left, Right }
 
-    const string SOUND_NAME = "car_turn_signal";
-    const string LIGHT_FILENAME = "car_turn_signal.png";
+    const string SOUND_NAME = "car-turning-signal";
+    const string LIGHT_FILENAME = "car-turning-sign.png";
     readonly Dictionary<Direction, float> _turnSignLocation = new() {
-        { Direction.Left, 100 },
-        { Direction.Right, 1000 },
+        { Direction.Left, 1800 },
+        { Direction.Right, 3900 },
     };
 
     readonly SoundPlayerClient _soundPlayer;

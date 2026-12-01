@@ -255,7 +255,6 @@ public class SoundPlayerService :
 
                 tonePlayer.Stop();
 
-                _logger.LogInformation("Tone finished");
                 _baseService.Publish(new Proto.Event {
                     PlaybackFinished = tone.ToneType.ToString()
                 });

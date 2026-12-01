@@ -60,14 +60,14 @@ internal class SmartEyeService :
         Empty request,
         ServerCallContext context)
     {
-        return Common.Awaitable.From(_isConnected);
+        return Common.Awaitable.From(_seClient?.IsConnected ?? false);
     }
 
     public override async Task<Common.Bool> Connect(
         Proto.Configuration request,
         ServerCallContext context)
     {
-        if (!_isConnected && _seClient == null)
+        if (_seClient?.IsConnected != true)
         {
             _seClient = new SmartEyeTools.Client();
             /* if Resquested set is not empty, then samples will not arrive
@@ -92,8 +92,6 @@ internal class SmartEyeService :
             if (ex == null)
             {
                 _logger.LogInformation("Connected");
-                _isConnected = true;
-
                 _seClient.Sample += Client_Sample;
             }
             else
@@ -104,7 +102,7 @@ internal class SmartEyeService :
             }
         }
 
-        return new Common.Bool(_isConnected);
+        return new Common.Bool(_seClient?.IsConnected ?? false);
     }
 
     public override Task<Empty> Start(
@@ -142,10 +140,6 @@ internal class SmartEyeService :
             return;
 
         await _baseService.ReadData(request, responseStream, context, 3);
-
-        _seClient?.Stop();
-        _seClient?.Dispose();
-        _seClient = null;
     }
 
     public override async Task ReadEvents(
@@ -157,6 +151,10 @@ internal class SmartEyeService :
             return;
 
         await _baseService.ReadEvents(request, responseStream, context);
+
+        _seClient?.Stop();
+        _seClient?.Dispose();
+        _seClient = null;
     }
 
     #region Internal
@@ -167,7 +165,6 @@ internal class SmartEyeService :
     readonly Tools.TelemetryService<Common.Vector, Proto.Event>? _baseService;
 
     SmartEyeTools.Client? _seClient;
-    bool _isConnected = false;
 
     Proto.PlaneMappingMode _planeMappingMode;
     string? _currentIntersectionName = null;
