@@ -5,31 +5,19 @@ using Proto = global::SmartEye;
 
 namespace Server.SmartEye;
 
-internal class StreamDeckService :
+internal class SmartEyeService :
     Proto.Dispatcher.DispatcherBase,
     ITelemetryService
 {
-    public bool IsAvailable() => _seClient != null;
+    public bool IsAvailable() => true;
 
-    public StreamDeckService(ILoggerFactory loggerFactory) : base()
+    public SmartEyeService(ILoggerFactory loggerFactory) : base()
     {
         _logger = loggerFactory.CreateLogger("SEYE");
 
         try
         {
             SmartEyeTools.Options.Load(SE_CLIENT_OPTIONS_FILENAME);
-
-            _seClient = new SmartEyeTools.Client();
-            /* if Resquested set is not empty, then samples will not arrive
-            _seClient.Requested.Append(SmartEyeTools.Data.Id.ClosestWorldIntersection);
-            _seClient.RequestAvailable += (s, e) =>
-            {
-                object? obj = e.GetValueOrDefault(SmartEyeTools.Data.Id.ClosestWorldIntersection);
-                if (obj is SmartEyeTools.WorldIntersection intersection)
-                {
-                    Console.WriteLine($"Intersection = {intersection.ObjectName.AsString}");
-                }
-            };*/
 
             _baseService = new(_logger);
         }
@@ -75,12 +63,24 @@ internal class StreamDeckService :
         return Common.Awaitable.From(_isConnected);
     }
 
-    public override async Task<Common.Bool> Configure(
+    public override async Task<Common.Bool> Connect(
         Proto.Configuration request,
         ServerCallContext context)
     {
-        if (!_isConnected && _seClient != null)
+        if (!_isConnected && _seClient == null)
         {
+            _seClient = new SmartEyeTools.Client();
+            /* if Resquested set is not empty, then samples will not arrive
+            _seClient.Requested.Append(SmartEyeTools.Data.Id.ClosestWorldIntersection);
+            _seClient.RequestAvailable += (s, e) =>
+            {
+                object? obj = e.GetValueOrDefault(SmartEyeTools.Data.Id.ClosestWorldIntersection);
+                if (obj is SmartEyeTools.WorldIntersection intersection)
+                {
+                    Console.WriteLine($"Intersection = {intersection.ObjectName.AsString}");
+                }
+            };*/
+
             SmartEyeTools.Options.Instance.IntersectionSource =
                 (SmartEyeTools.IntersectionSource)request.IntersectionSource;
             SmartEyeTools.Options.Instance.IntersectionSourceFiltered =
@@ -88,10 +88,8 @@ internal class StreamDeckService :
 
             _planeMappingMode = request.PlaneMappingMode;
 
-            _logger.LogInformation("Configured");
-
-            var result = await _seClient.Connect(request.Ip, request.Port);
-            if (result == null)
+            Exception? ex = await _seClient.Connect(request.Ip, request.Port);
+            if (ex == null)
             {
                 _logger.LogInformation("Connected");
                 _isConnected = true;
@@ -100,7 +98,9 @@ internal class StreamDeckService :
             }
             else
             {
-                _logger.LogError("Failed to connect: {reason}", result.Message);
+                _logger.LogError("Failed to connect: {reason}", ex.Message);
+                _seClient?.Dispose();
+                _seClient = null;
             }
         }
 
@@ -142,6 +142,10 @@ internal class StreamDeckService :
             return;
 
         await _baseService.ReadData(request, responseStream, context, 3);
+
+        _seClient?.Stop();
+        _seClient?.Dispose();
+        _seClient = null;
     }
 
     public override async Task ReadEvents(
@@ -160,9 +164,9 @@ internal class StreamDeckService :
     const string SE_CLIENT_OPTIONS_FILENAME = "se_client_options.json";
 
     readonly ILogger _logger;
-    readonly SmartEyeTools.Client? _seClient;
     readonly Tools.TelemetryService<Common.Vector, Proto.Event>? _baseService;
 
+    SmartEyeTools.Client? _seClient;
     bool _isConnected = false;
 
     Proto.PlaneMappingMode _planeMappingMode;

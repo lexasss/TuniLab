@@ -21,7 +21,7 @@ service Dispatcher {
 	rpc SetLogFileName (Common.String) returns (Common.Bool) {}
 
 	// Returns true if the SmartEye tracker was connected given IP and a port set in the configuration
-	rpc Configure (Configuration) returns (Common.Bool) {}
+	rpc Connect (Configuration) returns (Common.Bool) {}
 
 	// Initializes gaze data reading stream, but the gaze data is not polling to clients
 	// until Start is called

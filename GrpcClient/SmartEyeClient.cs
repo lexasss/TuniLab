@@ -43,7 +43,7 @@ public sealed class SmartEyeClient
         _ = _client.Stop(new Empty());
     }
 
-    public async Task<bool> ConfigureAndConnectAsync(
+    public async Task<bool> ConnectAsync(
         string ip, 
         bool useFilteredData = true,
         SmartEye.IntersectionSource intersectionSource = SmartEye.IntersectionSource.Gaze,
@@ -52,7 +52,7 @@ public sealed class SmartEyeClient
         if (!_isAvailable)
             return false;
 
-        var result = await _client.ConfigureAsync(new SmartEye.Configuration()
+        var result = await _client.ConnectAsync(new SmartEye.Configuration()
         {
             Ip = ip,
             Port = SmartEye.Constants.DefaultPort,

@@ -44,7 +44,7 @@ class Program
         serviceCollection.AddTransient<LeapMotion.LeapMotionService>();
         serviceCollection.AddTransient<MyGaze.MyGazeService>();
         serviceCollection.AddTransient<TobiiEyeX.TobiiEyeXService>();
-        serviceCollection.AddTransient<SmartEye.StreamDeckService>();
+        serviceCollection.AddTransient<SmartEye.SmartEyeService>();
         serviceCollection.AddTransient<SoundPlayer.SoundPlayerService>();
         serviceCollection.AddTransient<Screen.ScreenService>();
         serviceCollection.AddTransient<Pointing.PointingService>();
@@ -98,7 +98,7 @@ class Program
                     (Gaze.Dispatcher.DispatcherBase)service
                 )
             ),
-            Create<SmartEye.StreamDeckService>(
+            Create<SmartEye.SmartEyeService>(
                 serviceProvider,
                 "Smart Eye",
                 (int)Common.Ports.SmartEye,

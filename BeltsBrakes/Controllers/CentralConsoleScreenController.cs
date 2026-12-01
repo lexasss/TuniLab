@@ -80,7 +80,7 @@ internal class CentralConsoleScreenController : IController
     private async Task<bool> Connect()
     {
         Console.WriteLine("Connecting to Smart Eye...");
-        var isConnected = await _smartEyeClient.ConfigureAndConnectAsync(SE_IP);
+        var isConnected = await _smartEyeClient.ConnectAsync(SE_IP);
         ConnectionAttempt?.Invoke(this, isConnected);
         return isConnected;
     }
