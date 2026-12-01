@@ -1,29 +1,29 @@
 ﻿using GrpcClients;
 
-namespace BeltsBrakes;
+namespace BeltsBrakes.Controllers;
 
-internal class SpeedWarnSignController : IController
+internal class SpeedWarnSign : IController
 {
     public static Type[] RequiredGrpcClients => [
         typeof(CarlaClient),
         typeof(ScreenClient)
     ];
 
-    public SpeedWarnSignController(
-        CarlaClient carlaClient,
-        ScreenClient screenClient)
+    public SpeedWarnSign(
+        CarlaClient carla,
+        ScreenClient screen)
     {
-        _screenClient = screenClient;
+        _screen = screen;
 
-        var screens = _screenClient.GetScreens().Items.ToArray();
+        var screens = _screen.GetScreens().Items.ToArray();
         _leftMirror = screens.FirstOrDefault(item => item.Name == "Right mirror") ?? screens.FirstOrDefault();
 
-        _screenClient.MediaHidden += (s, e) =>
+        _screen.MediaHidden += (s, e) =>
         {
             _mediaId = null;
         }; 
 
-        carlaClient.DataUpdated += (s, e) =>
+        carla.DataUpdated += (s, e) =>
         {
             if (_leftMirror == null)
                 return;
@@ -56,8 +56,8 @@ internal class SpeedWarnSignController : IController
 
     public void Dispose()
     {
-        _screenClient.Hide(null);
-        _screenClient.Dispose();
+        _screen.Hide(null);
+        _screen.Dispose();
     }
 
     #region Internal
@@ -73,7 +73,7 @@ internal class SpeedWarnSignController : IController
     const float CriticalSpeedThreshold = 19f;
     const float Histeresis = 1f;
 
-    readonly ScreenClient _screenClient;
+    readonly ScreenClient _screen;
 
     Screen.Screen? _leftMirror;
     SingState _lastSignState = SingState.None;
@@ -112,7 +112,7 @@ internal class SpeedWarnSignController : IController
 
         if (_mediaId != null)
         {
-            _screenClient.Hide(_mediaId);
+            _screen.Hide(_mediaId);
             _mediaId = null;
         }
 
@@ -123,7 +123,7 @@ internal class SpeedWarnSignController : IController
 
         if (filename != null)
         {
-            _mediaId = await _screenClient.Show(
+            _mediaId = await _screen.Show(
                 filename,
                 _leftMirror.Id,
                 new Common.Point() { X = 1000, Y = 50 },

@@ -1,8 +1,8 @@
 ﻿using GrpcClients;
 
-namespace BeltsBrakes;
+namespace BeltsBrakes.Controllers;
 
-internal class CentralConsoleScreenController : IController
+internal class CentralConsoleScreen : IController
 {
     public static Type[] RequiredGrpcClients => [
         typeof(SoundPlayerClient),
@@ -11,18 +11,18 @@ internal class CentralConsoleScreenController : IController
 
     public event EventHandler<bool>? ConnectionAttempt;
 
-    public CentralConsoleScreenController(
-        SoundPlayerClient soundPlayerClient,
-        SmartEyeClient smartEyeClient)
+    public CentralConsoleScreen(
+        SoundPlayerClient soundPlayer,
+        SmartEyeClient smartEye)
     {
-        _soundPlayerClient = soundPlayerClient;
-        _smartEyeClient = smartEyeClient;
+        _soundPlayer = soundPlayer;
+        _smartEye = smartEye;
 
-        _smartEyeClient.ConnectionChanged += (s, e) =>
+        _smartEye.ConnectionChanged += (s, e) =>
             Console.WriteLine("Smart Eye " + (e 
                 ? "connected"
                 : "disconnected"));
-        _smartEyeClient.IntersectionChanged += (s, e) =>
+        _smartEye.IntersectionChanged += (s, e) =>
         {
             if (e.Name == SE_PLANE_NAME && !_isLookingAt)
             {
@@ -36,21 +36,21 @@ internal class CentralConsoleScreenController : IController
             }
         };
 
-        if (_smartEyeClient.IsAvailable)
+        if (_smartEye.IsAvailable)
             _ = Connect();
         else
-            _smartEyeClient.AvailabilityChanged += (s, e) =>
+            _smartEye.AvailabilityChanged += (s, e) =>
                 _ = Connect();
 
         _timer.Elapsed += (s, e) =>
-            _ = _soundPlayerClient.PlayTone(_tone440);
+            _ = _soundPlayer.PlayTone(_tone440);
     }
 
     public void Dispose()
     {
         _timer.Dispose();
-        _soundPlayerClient.Dispose();
-        _smartEyeClient.Dispose();
+        _soundPlayer.Dispose();
+        _smartEye.Dispose();
         GC.SuppressFinalize(this);
     }
 
@@ -60,8 +60,8 @@ internal class CentralConsoleScreenController : IController
     const string SE_PLANE_NAME = "CentralConsole";
     const int LONG_GAZE_THRESHOLD = 2500;
 
-    readonly SoundPlayerClient _soundPlayerClient;
-    readonly SmartEyeClient _smartEyeClient;
+    readonly SoundPlayerClient _soundPlayer;
+    readonly SmartEyeClient _smartEye;
     readonly System.Timers.Timer _timer = new(LONG_GAZE_THRESHOLD) { 
         AutoReset = false 
     };
@@ -80,7 +80,7 @@ internal class CentralConsoleScreenController : IController
     private async Task<bool> Connect()
     {
         Console.WriteLine("Connecting to Smart Eye...");
-        var isConnected = await _smartEyeClient.ConnectAsync(SE_IP);
+        var isConnected = await _smartEye.ConnectAsync(SE_IP);
         ConnectionAttempt?.Invoke(this, isConnected);
         return isConnected;
     }

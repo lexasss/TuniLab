@@ -11,7 +11,7 @@ namespace BeltsBrakes;
 internal class Program
 {
     static readonly IDemoCase<IController>[] _demoCases = [
-        new DemoCase<BeltController>("Belt brakes", 
+        new DemoCase<BeltsTension>("Belt brakes", 
             "belt is tighten on sudden brakes",
             ctrl => {
                 if (!ctrl.SelectComPort(_logger))
@@ -27,15 +27,17 @@ internal class Program
                 }
             }
         ),
-        new DemoCase<SpeedWarnSignController>("Car horn", 
+        new DemoCase<SpeedWarnSign>("Car horn", 
             "a sound is played upon pressing steering button [1] middle top-right: car horn"),
-        new DemoCase<CarHornController>("Speed warning", 
+        new DemoCase<CarTurnLights>("Car turn lights", 
+            "turn lights and sound are activated upon pulling the turn signal levers"),
+        new DemoCase<CarHorn>("Speed warning", 
             "the following sign is shown in the left mirror when speed exceeds [1] 15m/s: warning, [2] 19m/s: critical"),
-        new DemoCase<SireneController>("Sirene", 
+        new DemoCase<RollingSirene>("Sirene", 
             "a sound is played upon pressing a StreamDeck button [1] blue: around the room, [2] pink: around the seat"),
-        new DemoCase<HandGesturingZoneController>("Hand gesturing zone", 
+        new DemoCase<HandGesturingZone>("Hand gesturing zone", 
             "a sound is played when the hand stays in the gesturing zone longer than 1 second"),
-        new DemoCase<CentralConsoleScreenController>("Long gaze-off detector",
+        new DemoCase<CentralConsoleScreen>("Long gaze-off detector",
             "a sound is played when gaze is directed to central console for longer than 2.5 seconds",
             ctrl => {
                 ctrl.ConnectionAttempt += (s, e) => {
@@ -76,9 +78,7 @@ internal class Program
         }
 
         Console.WriteLine("Belts & Brakes is running");
-        Console.WriteLine("\nRun CARLA and start driving.");
-
-        Console.WriteLine("Enabled effects (type Y to enable all):");
+        Console.WriteLine("\nEnabled effects (type Y to enable all):");
 
         bool acceptAll = false;
         foreach (var demoCase in _demoCases)
@@ -100,9 +100,10 @@ internal class Program
                 .Distinct()
                 .ToArray();
             if (!communicator.CheckClientAvailablility(requiredClients))
-            {
                 throw new InvalidOperationException("One or more required clients are not available.");
-            }
+
+            if (requiredClients.Any(rc => rc == typeof(CarlaClient)))
+                Console.WriteLine("Run CARLA and start driving.\n");
         }
         catch (Exception ex)
         {
@@ -149,12 +150,13 @@ internal class Program
 
         services.AddSingleton<Communicator>();
 
-        services.AddSingleton<BeltController>();
-        services.AddSingleton<SpeedWarnSignController>();
-        services.AddSingleton<CarHornController>();
-        services.AddSingleton<SireneController>();
-        services.AddSingleton<HandGesturingZoneController>();
-        services.AddSingleton<CentralConsoleScreenController>();
+        services.AddSingleton<BeltsTension>();
+        services.AddSingleton<SpeedWarnSign>();
+        services.AddSingleton<CarTurnLights>();
+        services.AddSingleton<CarHorn>();
+        services.AddSingleton<RollingSirene>();
+        services.AddSingleton<HandGesturingZone>();
+        services.AddSingleton<CentralConsoleScreen>();
     }
 
     private static async Task<bool> CheckCoreVersion(
@@ -166,14 +168,16 @@ internal class Program
             if (server.CoreVersion != Common.Constants.CORE_VERSION)
             {
                 throw new Exception(
-                    "Cannot run the app, as it uses another core version than the server:\n" +
-                    $"'{Common.Constants.CORE_VERSION}' and '{server.CoreVersion}', correspondingly");
+                    "Cannot run the app, as it uses another core version " +
+                    $"({Common.Constants.CORE_VERSION}) than the server " +
+                    $"({server.CoreVersion})");
             }
             else if (server.CoreBuildTime != Core.BuildInfo.BuildTime)
             {
                 Console.Write(
-                        "Core build time differs from the one used by the server,\n" +
-                        "The functionality may not match, \n" +
+                        $"Core build time {Core.BuildInfo.BuildTime} differs " +
+                        $"from the one used by the server ({server.CoreBuildTime}), " +
+                        "threfore the functionality may differ " +
                         "causing either the server or the app to crash\n\n" +
                         "Do you want to continue [y/N]? ");
                 var input = Console.ReadLine();

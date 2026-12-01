@@ -1,9 +1,9 @@
 ﻿using GrpcClients;
 using Microsoft.Extensions.Logging;
 
-namespace BeltsBrakes;
+namespace BeltsBrakes.Controllers;
 
-internal class BeltController : IController
+internal class BeltsTension : IController
 {
     public float GForceThreshold { get; set; } = -0.2f;
     public float GForceAbsMaximum { get; set; } = 3f;
@@ -14,16 +14,16 @@ internal class BeltController : IController
         typeof(TensionRClient)
     ];
 
-    public BeltController(
-        CarlaClient carlaClient,
-        TensionRClient tensionRClient)
+    public BeltsTension(
+        CarlaClient carla,
+        TensionRClient belts)
     {
-        _tensionR = tensionRClient;
+        _belts = belts;
 
-        _beltComPort = Tools.Com.Ports.FirstOrDefault(port =>
+        _beltsComPort = Tools.Com.Ports.FirstOrDefault(port =>
             port.Description?.Contains(TENSIONR_PORT_DESCRIPTION) ?? false);
 
-        carlaClient.DataUpdated += (s, e) =>
+        carla.DataUpdated += (s, e) =>
         {
             if (e.Values.TryGetValue("gforce_longitudinal", out float gforce))
             {
@@ -32,25 +32,25 @@ internal class BeltController : IController
                     _beltTension = (int)Math.Clamp(
                         (-gforce + GForceThreshold) / GForceAbsMaximum * BeltTensionMaximum,
                         0, BeltTensionMaximum);
-                    tensionRClient.SetTension(_beltTension, TensionR.Side.Both);
+                    belts.SetTension(_beltTension, TensionR.Side.Both);
                 }
                 else if (_beltTension > 0)
                 {
                     _beltTension = 0;
-                    tensionRClient.SetTension(_beltTension, TensionR.Side.Both);
+                    belts.SetTension(_beltTension, TensionR.Side.Both);
                 }
             }
         };
 
-        _tensionR.ConnectionChanged += (s, e) =>
+        _belts.ConnectionChanged += (s, e) =>
         {
             _isBeltConnected = e;
         };
-        _tensionR.EnabledChanged += (s, e) =>
+        _belts.EnabledChanged += (s, e) =>
         {
             _isBeltEnabled = e;
         };
-        _tensionR.CalibrationChanged += (s, e) =>
+        _belts.CalibrationChanged += (s, e) =>
         {
             _isBeltCalibrated = e;
         };
@@ -64,10 +64,10 @@ internal class BeltController : IController
         foreach (var port in ports)
             Console.WriteLine($"  - {port.Name}: {port.Description}");
 
-        Console.Write($"Belt COM port: {_beltComPort?.Name ?? ""}");
+        Console.Write($"Belt COM port: {_beltsComPort?.Name ?? ""}");
         var input = Console.ReadLine()?.Trim();
 
-        if (_beltComPort != null && string.IsNullOrEmpty(input))
+        if (_beltsComPort != null && string.IsNullOrEmpty(input))
         {
             // OK, use default port
         }
@@ -78,7 +78,7 @@ internal class BeltController : IController
             var port = ports.FirstOrDefault(p => p.Name == comPortName);
             if (port != null)
             {
-                _beltComPort = port;
+                _beltsComPort = port;
             }
             else
             {
@@ -97,20 +97,20 @@ internal class BeltController : IController
 
     public bool PrepareBelt()
     {
-        if (_beltComPort == null)
+        if (_beltsComPort == null)
             return false;
 
         try
         {
-            _tensionR.Connect(_beltComPort.Name);
+            _belts.Connect(_beltsComPort.Name);
             Wait(() => _isBeltConnected);
             Thread.Sleep(100);
 
-            _tensionR.Start();
+            _belts.Start();
             Wait(() => _isBeltEnabled, 1000);
             Thread.Sleep(100);
 
-            _tensionR.Calibrate();
+            _belts.Calibrate();
             Wait(() => _isBeltCalibrated, 10000);
             Thread.Sleep(100);
         }
@@ -124,7 +124,7 @@ internal class BeltController : IController
 
     public void Dispose()
     {
-        _tensionR.Dispose();
+        _belts.Dispose();
         GC.SuppressFinalize(this);
     }
 
@@ -132,9 +132,9 @@ internal class BeltController : IController
 
     const string TENSIONR_PORT_DESCRIPTION = "Silicon Labs CP210x USB to UART Bridge";
 
-    readonly TensionRClient _tensionR;
+    readonly TensionRClient _belts;
 
-    Tools.Com.Port? _beltComPort;
+    Tools.Com.Port? _beltsComPort;
     bool _isBeltConnected = false;
     bool _isBeltCalibrated = false;
     bool _isBeltEnabled = false;

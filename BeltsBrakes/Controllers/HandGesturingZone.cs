@@ -1,28 +1,28 @@
 ﻿using GrpcClients;
 
-namespace BeltsBrakes;
+namespace BeltsBrakes.Controllers;
 
-internal class HandGesturingZoneController : IController
+internal class HandGesturingZone : IController
 {
     public static Type[] RequiredGrpcClients => [
         typeof(SoundPlayerClient),
         typeof(LeapMotionClient)
     ];
 
-    public HandGesturingZoneController(
-        SoundPlayerClient soundPlayerClient,
-        LeapMotionClient leapMotionClient)
+    public HandGesturingZone(
+        SoundPlayerClient soundPlayer,
+        LeapMotionClient leapMotion)
     {
-        _soundPlayerClient = soundPlayerClient;
-        _leapMotionClient = leapMotionClient;
+        _soundPlayer = soundPlayer;
+        _leapMotion = leapMotion;
 
-        if (_leapMotionClient.IsAvailable)
+        if (_leapMotion.IsAvailable)
             SetGesturingZone();
         else
-            _leapMotionClient.AvailabilityChanged += (s, e) =>
+            _leapMotion.AvailabilityChanged += (s, e) =>
                 SetGesturingZone();
 
-        _leapMotionClient.HandProximityChanged += (s, e) =>
+        _leapMotion.HandProximityChanged += (s, e) =>
         {
             if (e && !_timer.Enabled)
             {
@@ -33,19 +33,19 @@ internal class HandGesturingZoneController : IController
                 if (_timer.Enabled)
                     _timer.Stop();
                 else
-                    _ = _soundPlayerClient.PlayFile(_fileOut);
+                    _ = _soundPlayer.PlayFile(_fileOut);
             }
         };
 
         _timer.Elapsed += (s, e) =>
-            _ = _soundPlayerClient.PlayFile(_fileIn);
+            _ = _soundPlayer.PlayFile(_fileIn);
     }
 
     public void Dispose()
     {
         _timer.Dispose();
-        _soundPlayerClient.Dispose();
-        _leapMotionClient.Dispose();
+        _soundPlayer.Dispose();
+        _leapMotion.Dispose();
         GC.SuppressFinalize(this);
     }
 
@@ -65,8 +65,8 @@ internal class HandGesturingZoneController : IController
     };
 
 
-    readonly SoundPlayerClient _soundPlayerClient;
-    readonly LeapMotionClient _leapMotionClient;
+    readonly SoundPlayerClient _soundPlayer;
+    readonly LeapMotionClient _leapMotion;
     readonly System.Timers.Timer _timer = new(1000) { 
         AutoReset = false 
     };
@@ -83,7 +83,7 @@ internal class HandGesturingZoneController : IController
 
     private void SetGesturingZone()
     {
-        _leapMotionClient.Configure(
+        _leapMotion.Configure(
             ZONE_CORNER_1,
             ZONE_CORNER_2);
     }

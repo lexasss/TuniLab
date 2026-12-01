@@ -2,19 +2,19 @@
 
 namespace BeltsBrakes.Controllers;
 
-internal class CarHornController : IController
+internal class CarHorn : IController
 {
     public static Type[] RequiredGrpcClients => [
         typeof(SoundPlayerClient),
         typeof(DrivingClient)
     ];
 
-    public CarHornController(
-        SoundPlayerClient soundPlayerClient,
-        DrivingClient drivingClient)
+    public CarHorn(
+        SoundPlayerClient soundPlayer,
+        DrivingClient driving)
     {
-        _soundPlayerClient = soundPlayerClient;
-        _soundPlayerClient.PlaybackFinished += (s, e) =>
+        _soundPlayer = soundPlayer;
+        _soundPlayer.PlaybackFinished += (s, e) =>
         {
             if (e.StartsWith("car-horn"))
             {
@@ -22,15 +22,15 @@ internal class CarHornController : IController
             }
         };
 
-        _drivingClient = drivingClient;
-        _drivingClient.DataUpdated += (s, e) =>
+        _driving = driving;
+        _driving.DataUpdated += (s, e) =>
         {
-            if (_drivingClient.IsStreamingData && _soundPlayerClient.IsAvailable && !_isPlayingHornSound)
+            if (_driving.IsStreamingData && _soundPlayer.IsAvailable && !_isPlayingHornSound)
             {
                 if (e.TopRightButton2.IsPressed && !_isHornButtonPressed)
                 {
-                    _soundPlayerClient.DeviceId = string.Empty; // default device
-                    _ = _soundPlayerClient.PlayFile(new SoundPlayer.FileDescription
+                    _soundPlayer.DeviceId = string.Empty; // default device
+                    _ = _soundPlayer.PlayFile(new SoundPlayer.FileDescription
                     {
                         Filename = "car-horn.mp3"
                     });
@@ -44,15 +44,16 @@ internal class CarHornController : IController
 
     public void Dispose()
     {
-        _soundPlayerClient.Dispose();
-        _drivingClient.Dispose();
+        _soundPlayer.Dispose();
+        _driving.Dispose();
+
         GC.SuppressFinalize(this);
     }
 
     #region Internal
 
-    readonly SoundPlayerClient _soundPlayerClient;
-    readonly DrivingClient _drivingClient;
+    readonly SoundPlayerClient _soundPlayer;
+    readonly DrivingClient _driving;
 
     bool _isHornButtonPressed = false;
     bool _isPlayingHornSound = false;

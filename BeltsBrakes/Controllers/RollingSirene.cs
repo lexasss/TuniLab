@@ -1,31 +1,31 @@
 ﻿using GrpcClients;
 
-namespace BeltsBrakes;
+namespace BeltsBrakes.Controllers;
 
-internal class SireneController : IController
+internal class RollingSirene : IController
 {
     public static Type[] RequiredGrpcClients => [
         typeof(SoundPlayerClient),
         typeof(StreamDeckClient)
     ];
 
-    public SireneController(
-        SoundPlayerClient soundPlayerClient,
-        StreamDeckClient streamDeckClient)
+    public RollingSirene(
+        SoundPlayerClient soundPlayer,
+        StreamDeckClient streamDeck)
     {
-        _soundPlayerClient = soundPlayerClient;
-        if (_soundPlayerClient.IsAvailable)
+        _soundPlayer = soundPlayer;
+        if (_soundPlayer.IsAvailable)
             InitSound();
         else
-            _soundPlayerClient.AvailabilityChanged += (s, e) => InitSound();
+            _soundPlayer.AvailabilityChanged += (s, e) => InitSound();
 
-        _streamDeckClient = streamDeckClient;
-        if (_streamDeckClient.IsAvailable)
+        _streamDeck = streamDeck;
+        if (_streamDeck.IsAvailable)
             InitStreamDeck();
         else
-            _streamDeckClient.AvailabilityChanged += (s, e) => InitStreamDeck();
+            _streamDeck.AvailabilityChanged += (s, e) => InitStreamDeck();
 
-        _streamDeckClient.KeyStateChanged += (s, e) =>
+        _streamDeck.KeyStateChanged += (s, e) =>
         {
             if (e.Id == 0 && e.IsPressed && !(_wallsSoundDevice?.IsPlaying ?? true))
                 _ = PlayCircularSound(_wallsSoundDevice, async (sd) => await StartTonePlayback(sd, _tone440));
@@ -38,8 +38,8 @@ internal class SireneController : IController
 
     public void Dispose()
     {
-        _soundPlayerClient.Dispose();
-        _streamDeckClient.Dispose();
+        _soundPlayer.Dispose();
+        _streamDeck.Dispose();
         GC.SuppressFinalize(this);
     }
 
@@ -64,8 +64,8 @@ internal class SireneController : IController
         public bool IsPlaying { get; set; } = false;
     }
 
-    readonly SoundPlayerClient _soundPlayerClient;
-    readonly StreamDeckClient _streamDeckClient;
+    readonly SoundPlayerClient _soundPlayer;
+    readonly StreamDeckClient _streamDeck;
 
     readonly SoundPlayer.ToneDescription _tone440 = new()
     {
@@ -86,7 +86,7 @@ internal class SireneController : IController
 
     private void InitSound()
     {
-        var allDevices = _soundPlayerClient.GetDevices().Items;
+        var allDevices = _soundPlayer.GetDevices().Items;
         var multichannelDevices = allDevices
             .Where(d => d.ChannelCount > 2)
             .ToArray();
@@ -153,7 +153,7 @@ internal class SireneController : IController
     {
         tone.ChannelEnablingMap.Clear();
         tone.ChannelEnablingMap.AddRange(sd.ChannelEnablingMap);
-        await _soundPlayerClient.PlayTone(tone, sd.DeviceId);
+        await _soundPlayer.PlayTone(tone, sd.DeviceId);
         return 0;
     }
 
@@ -161,27 +161,27 @@ internal class SireneController : IController
     {
         file.ChannelEnablingMap.Clear();
         file.ChannelEnablingMap.AddRange(sd.ChannelEnablingMap);
-        return await _soundPlayerClient.PlayFile(file, sd.DeviceId);
+        return await _soundPlayer.PlayFile(file, sd.DeviceId);
     }
 
     private void InitStreamDeck()
     {
         // blue button for wall circle sound
-        _streamDeckClient.SetKey(new StreamDeck.Key()
+        _streamDeck.SetKey(new StreamDeck.Key()
         {
             Id = 0,
             FileNameOrColor = "64,160,255"
         });
 
         // red button for cabin double-Z sound from a file
-        _streamDeckClient.SetKey(new StreamDeck.Key()
+        _streamDeck.SetKey(new StreamDeck.Key()
         {
             Id = 1,
             FileNameOrColor = "255,128,128"
         });
 
         // green button for cabin circle forward and return sound
-        _streamDeckClient.SetKey(new StreamDeck.Key()
+        _streamDeck.SetKey(new StreamDeck.Key()
         {
             Id = 2,
             FileNameOrColor = "0,255,0"
@@ -196,7 +196,7 @@ internal class SireneController : IController
         float[] map = new float[enabledChannelCount];
 
         DirectionToCircularMap(direction, map);
-        _soundPlayerClient.SetChannelMap(map);
+        _soundPlayer.SetChannelMap(map);
 
         int? soundDuration = await startPlayback(sd);
         if (soundDuration != null)
@@ -219,10 +219,10 @@ internal class SireneController : IController
                 direction += step;
 
                 DirectionToCircularMap(direction, map);
-                _soundPlayerClient.SetChannelMap(map);
+                _soundPlayer.SetChannelMap(map);
             }
 
-            _soundPlayerClient.Stop();
+            _soundPlayer.Stop();
             sd.IsPlaying = false;
             Console.WriteLine(" stopped");
         });
@@ -260,7 +260,7 @@ internal class SireneController : IController
 
         DirectionToMap(direction, map);
         map = Reroute(channelRouter, map);
-        _soundPlayerClient.SetChannelMap(map);
+        _soundPlayer.SetChannelMap(map);
 
         int? soundDuration = await startPlayback(sd);
         if (soundDuration != null)
@@ -284,10 +284,10 @@ internal class SireneController : IController
 
                 DirectionToMap(direction, map);
                 map = Reroute(channelRouter, map);
-                _soundPlayerClient.SetChannelMap(map);
+                _soundPlayer.SetChannelMap(map);
             }
 
-            _soundPlayerClient.Stop();
+            _soundPlayer.Stop();
             sd.IsPlaying = false;
             Console.WriteLine(" stopped");
         });

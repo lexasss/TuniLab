@@ -1,5 +1,7 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using BeltsBrakes.Controllers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+
 namespace BeltsBrakes;
 
 interface IDemoCase<out T> where T : IController
@@ -25,9 +27,8 @@ class DemoCase<T>(string name, string prompt,
     public void Run(IHost host)
     {
         Controller = host.Services.GetRequiredService<T>();
-        if (_extraAction != null)
-            _extraAction(Controller);
+        _extraAction?.Invoke(Controller);
     }
 
-    Action<T>? _extraAction = extraAction;
+    readonly Action<T>? _extraAction = extraAction;
 }
