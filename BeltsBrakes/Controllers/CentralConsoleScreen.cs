@@ -2,7 +2,7 @@
 
 namespace BeltsBrakes.Controllers;
 
-internal class CentralConsoleScreen : IController
+internal class CentralConsoleScreen : IController, IDisposable
 {
     public static Type[] RequiredGrpcClients => [
         typeof(SoundPlayerClient),
@@ -49,8 +49,6 @@ internal class CentralConsoleScreen : IController
     public void Dispose()
     {
         _timer.Dispose();
-        _soundPlayer.Dispose();
-        _smartEye.Dispose();
         GC.SuppressFinalize(this);
     }
 

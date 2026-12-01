@@ -54,12 +54,6 @@ internal class SpeedWarnSign : IController
         };
     }
 
-    public void Dispose()
-    {
-        _screen.Hide(null);
-        _screen.Dispose();
-    }
-
     #region Internal
 
     enum SingState

@@ -4,8 +4,9 @@ using Microsoft.Extensions.Options;
 
 namespace GrpcClients;
 
-public sealed class CarlaClient 
-    : Client<Carla.Dispatcher.DispatcherClient, Carla.Event>
+public sealed class CarlaClient :
+    Client<Carla.Dispatcher.DispatcherClient, Carla.Event>,
+    IStreammable
 {
     public event EventHandler<Carla.Data>? DataUpdated;
 
@@ -65,18 +66,18 @@ public sealed class CarlaClient
         _ = _client.Stop(new Empty());
     }
 
-    public void SetLoggingEnabled(bool enabled)
+    public void UpdateLoggingSettings(string? filename = "carla.tsv")
     {
         if (!_isAvailable)
             return;
 
-        if (_isLogging != enabled)
+        var isLoggingEnabled = !string.IsNullOrEmpty(filename);
+
+        if (_isLogging != isLoggingEnabled)
         {
             _isLogging = _client.SetLogFileName(new Common.String(
-                enabled
-                    ? "carla.tsv"
-                    : string.Empty)
-            ).Value;
+                filename ?? string.Empty
+            )).Value;
         }
     }
 

@@ -4,6 +4,8 @@ namespace BeltsBrakes;
 
 internal class Communicator
 {
+    public IClient[] Clients { get; }
+
     public Communicator(
         CarlaClient carlaClient,
         TensionRClient tensionRClient,
@@ -22,28 +24,30 @@ internal class Communicator
         _streamDeck = streamDeckClient;
         _leapMotion = leapMotionClient;
         _smartEye = smartEyeClient;
+
+        Clients = [
+            _carla,
+            _tensionR,
+            _screen,
+            _driving,
+            _soundPlayer,
+            _streamDeck,
+            _leapMotion,
+            _smartEye,
+        ];
+
+        _requiredClients = Clients;    // by default, all clients are required
     }
 
     public bool CheckClientAvailablility(Type[] requiredClientTypes)
     {
         try
         {
-            IClient[] allClients = [
-                _carla,
-                _tensionR,
-                _screen,
-                _driving,
-                _soundPlayer,
-                _streamDeck,
-                _leapMotion,
-                _smartEye,
-            ];
+            _requiredClients = Clients
+                .Where(c => requiredClientTypes.Contains(c.GetType()))
+                .ToArray();
 
-            var requiredClients = allClients.Where(c => 
-                requiredClientTypes.Contains(c.GetType())
-            );
-
-            WaitUntilAllConditionsMet(() => requiredClients.All(client => client.IsAvailable));
+            WaitUntilAllConditionsMet(() => _requiredClients.All(client => client.IsAvailable));
         }
         catch
         {
@@ -56,20 +60,23 @@ internal class Communicator
     public void Start()
     {
         _carla.SetStreamingFields(["speed", "gforce_longitudinal"]);
-        _carla.Start();
-        _driving.Start();
-        _smartEye.Start();
-        // no need to start LeapMotion, as we not need raw data streaming
+
+        foreach (var client in _requiredClients)
+        {
+            if (client is IStreammable streammableClient)
+                streammableClient.Start();
+        }
     }
 
     public void Stop()
     {
-        _tensionR.Stop();
-        _carla.Stop();
-        _driving.Stop();
-        _screen.Hide();     // hides all visible media
-        _soundPlayer.Stop();
-        _smartEye.Stop();
+        foreach (var client in _requiredClients)
+        {
+            if (client is IStreammable streammableClient)
+                streammableClient.Start();
+            if (client is IClearable clearableClient)
+                clearableClient.Clear();
+        }
     }
 
     #region Internal
@@ -82,6 +89,8 @@ internal class Communicator
     readonly StreamDeckClient _streamDeck;
     readonly LeapMotionClient _leapMotion;
     readonly SmartEyeClient _smartEye;
+
+    IClient[] _requiredClients;
 
     private static void WaitUntilAllConditionsMet(Func<bool> condition, int timeoutMs = 5000)
     {

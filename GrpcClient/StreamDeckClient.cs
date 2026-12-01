@@ -4,8 +4,9 @@ using Microsoft.Extensions.Options;
 
 namespace GrpcClients;
 
-public sealed class StreamDeckClient
-    : Client<StreamDeck.Dispatcher.DispatcherClient, StreamDeck.Event>
+public sealed class StreamDeckClient :
+    Client<StreamDeck.Dispatcher.DispatcherClient, StreamDeck.Event>,
+    IFileStorage
 {
     public event EventHandler<bool>? ConnectionChanged;
     public event EventHandler<StreamDeck.KeyState>? KeyStateChanged;
@@ -34,6 +35,15 @@ public sealed class StreamDeckClient
 
         using var call = _client.UploadFile();
         return await FileService.UploadFile(call, filename, "image");
+    }
+
+    public async Task<string[]> GetFiles()
+    {
+        if (!_isAvailable)
+            return [];
+
+        var response = await _client.GetFileListAsync(new Empty());
+        return response.Items.ToArray();
     }
 
     public StreamDeck.Keyboard? GetKeyboard()

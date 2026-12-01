@@ -71,7 +71,7 @@ public partial class TobiiEyeXViewModel : ObservableObject
 
     partial void OnIsLoggingChanged(bool value)
     {
-        _client.SetLoggingEnabled(value);
+        _client.UpdateLoggingSettings(value ? "tobiieyex.tsv" : null);
     }
 
     private void ResetData() =>

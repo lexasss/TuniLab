@@ -4,8 +4,10 @@ using Microsoft.Extensions.Options;
 
 namespace GrpcClients;
 
-public sealed class SoundPlayerClient 
-    : Client<SoundPlayer.Dispatcher.DispatcherClient, SoundPlayer.Event>
+public sealed class SoundPlayerClient :
+    Client<SoundPlayer.Dispatcher.DispatcherClient, SoundPlayer.Event>,
+    IFileStorage,
+    IClearable
 {
     public string DeviceId { get; set; } = string.Empty;
 
@@ -22,6 +24,35 @@ public sealed class SoundPlayerClient
         _eventsCall?.Dispose();
 
         base.Dispose();
+    }
+
+    public async Task<Common.UploadResult> UploadFile(string filename)
+    {
+        if (!_isAvailable)
+            return new Common.UploadResult()
+            {
+                ErrorMessage = "Service unavailable"
+            };
+
+        using var call = _client.UploadFile();
+        return await FileService.UploadFile(call, filename, "audio");
+    }
+
+    public async Task<string[]> GetFiles()
+    {
+        if (!_isAvailable)
+            return [];
+
+        var response = await _client.GetFileListAsync(new Empty());
+        return response.Items.ToArray();
+    }
+
+    public void Clear()
+    {
+        if (!_isAvailable)
+            return;
+
+        _ = _client.Stop(new Empty());
     }
 
     public SoundPlayer.Devices GetDevices()
@@ -62,34 +93,6 @@ public sealed class SoundPlayerClient
             DeviceId = device ?? DeviceId,
             Tone = tone,
         });
-    }
-
-    public void Stop()
-    {
-        if (!_isAvailable)
-            return;
-
-        _ = _client.Stop(new Empty());
-    }
-
-    public async Task<Common.UploadResult> UploadFile(string filename)
-    {
-        if (!_isAvailable)
-            return new Common.UploadResult() {
-                ErrorMessage = "Service unavailable"
-            };
-
-        using var call = _client.UploadFile();
-        return await FileService.UploadFile(call, filename, "audio");
-    }
-
-    public async Task<string[]> GetFiles()
-    {
-        if (!_isAvailable)
-            return [];
-
-        var response = await _client.GetFileListAsync(new Empty());
-        return response.Items.ToArray();
     }
 
     #region Internal

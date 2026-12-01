@@ -58,16 +58,6 @@ internal class CarTurnLights : IController
         };
     }
 
-    public void Dispose()
-    {
-        _screen.Hide(null);
-        _screen.Dispose();
-        _soundPlayer.Dispose();
-        _driving.Dispose();
-
-        GC.SuppressFinalize(this);
-    }
-
     #region Internal
 
     enum Direction { Left, Right }
@@ -93,7 +83,7 @@ internal class CarTurnLights : IController
     private void PlayTurnSignal()
     {
         if (_isPlayingTurnSignalSound)
-            _soundPlayer.Stop();
+            _soundPlayer.Clear();
 
         _soundPlayer.DeviceId = string.Empty; // default device
         _ = _soundPlayer.PlayFile(new SoundPlayer.FileDescription

@@ -2,7 +2,7 @@
 
 namespace BeltsBrakes.Controllers;
 
-internal class HandGesturingZone : IController
+internal class HandGesturingZone : IController, IDisposable
 {
     public static Type[] RequiredGrpcClients => [
         typeof(SoundPlayerClient),
@@ -44,8 +44,6 @@ internal class HandGesturingZone : IController
     public void Dispose()
     {
         _timer.Dispose();
-        _soundPlayer.Dispose();
-        _leapMotion.Dispose();
         GC.SuppressFinalize(this);
     }
 

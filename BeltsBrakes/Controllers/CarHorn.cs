@@ -42,14 +42,6 @@ internal class CarHorn : IController
         };
     }
 
-    public void Dispose()
-    {
-        _soundPlayer.Dispose();
-        _driving.Dispose();
-
-        GC.SuppressFinalize(this);
-    }
-
     #region Internal
 
     readonly SoundPlayerClient _soundPlayer;

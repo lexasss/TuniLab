@@ -144,7 +144,7 @@ public partial class SoundPlayerViewModel : ObservableObject
 
         if (IsPlaying)
         {
-            _client.Stop();
+            _client.Clear();
             return;
         }
 
@@ -192,7 +192,7 @@ public partial class SoundPlayerViewModel : ObservableObject
 
         if (IsPlayingEachChannel)
         {
-            _client.Stop();
+            _client.Clear();
 
             _playbackCts?.Cancel();
             _playbackCts = null;

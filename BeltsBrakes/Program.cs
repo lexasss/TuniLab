@@ -96,7 +96,7 @@ internal class Program
             communicator = host.Services.GetRequiredService<Communicator>();
 
             Type[] requiredClients = _demoCases
-                .SelectMany(dc => dc.RequiredGrpcClients)
+                .SelectMany(dc => dc.IsEnabled ? dc.RequiredGrpcClients : [])
                 .Distinct()
                 .ToArray();
             if (!communicator.CheckClientAvailablility(requiredClients))
@@ -123,7 +123,12 @@ internal class Program
         communicator.Stop();
 
         foreach (var dc in _demoCases)
-            dc.Controller?.Dispose();
+            if (dc is IDisposable disposable)
+                disposable.Dispose();
+
+        foreach (var client in communicator.Clients)
+            if (client is IDisposable disposable)
+                disposable.Dispose();
     }
 
     private static void ConfigureServices(

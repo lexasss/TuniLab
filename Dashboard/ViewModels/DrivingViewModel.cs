@@ -165,7 +165,7 @@ public partial class DrivingViewModel : ObservableObject
 
     partial void OnIsLoggingChanged(bool value)
     {
-        _client.SetLoggingEnabled(value);
+        _client.UpdateLoggingSettings(value ? "driving.tsv" : null);
         IsLogging = _client.IsLogging;
     }
 

@@ -4,8 +4,8 @@ using Microsoft.Extensions.Options;
 
 namespace GrpcClients;
 
-public sealed class CameraClient 
-    : Client<Camera.Dispatcher.DispatcherClient, Camera.Event>
+public sealed class CameraClient :
+    Client<Camera.Dispatcher.DispatcherClient, Camera.Event>
 {
     public event EventHandler<bool>? RecordingChanged;
 

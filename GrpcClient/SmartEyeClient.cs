@@ -4,8 +4,9 @@ using Microsoft.Extensions.Options;
 
 namespace GrpcClients;
 
-public sealed class SmartEyeClient 
-    : Client<SmartEye.Dispatcher.DispatcherClient, SmartEye.Event>
+public sealed class SmartEyeClient :
+    Client<SmartEye.Dispatcher.DispatcherClient, SmartEye.Event>,
+    IStreammable
 {
     public event EventHandler<bool>? ConnectionChanged;
     public event EventHandler<SmartEye.Intersection>? IntersectionChanged;
@@ -43,6 +44,21 @@ public sealed class SmartEyeClient
         _ = _client.Stop(new Empty());
     }
 
+    public void UpdateLoggingSettings(string? filename = "se.tsv")
+    {
+        if (!_isAvailable)
+            return;
+
+        var isLoggingEnabled = !string.IsNullOrEmpty(filename);
+
+        if (_isLogging != isLoggingEnabled)
+        {
+            _isLogging = _client.SetLogFileName(new Common.String(
+                filename ?? string.Empty
+            )).Value;
+        }
+    }
+
     public async Task<bool> ConnectAsync(
         string ip, 
         bool useFilteredData = true,
@@ -61,21 +77,6 @@ public sealed class SmartEyeClient
             PlaneMappingMode = mappingMode
         });
         return result.Value;
-    }
-
-    public void SetLoggingEnabled(bool enabled)
-    {
-        if (!_isAvailable)
-            return;
-
-        if (_isLogging != enabled)
-        {
-            _isLogging = _client.SetLogFileName(new Common.String() {
-                Value = enabled
-                    ? "se.tsv"
-                    : string.Empty
-            }).Value;
-        }
     }
 
     #region Internal

@@ -4,8 +4,9 @@ using Microsoft.Extensions.Options;
 
 namespace GrpcClients;
 
-public sealed class TobiiEyeXClient
-    : Client<Gaze.Dispatcher.DispatcherClient, Gaze.Event>
+public sealed class TobiiEyeXClient :
+    Client<Gaze.Dispatcher.DispatcherClient, Gaze.Event>,
+    IStreammable
 {
     public event EventHandler<bool>? ConnectionStatusChanged;
     public event EventHandler<bool>? CalibrationStageChanged;
@@ -53,18 +54,18 @@ public sealed class TobiiEyeXClient
         _ = _client.Stop(new Empty());
     }
 
-    public void SetLoggingEnabled(bool enabled)
+    public void UpdateLoggingSettings(string? filename = "eyex.tsv")
     {
         if (!_isAvailable)
             return;
 
-        if (_isLogging != enabled)
+        var isLoggingEnabled = !string.IsNullOrEmpty(filename);
+
+        if (_isLogging != isLoggingEnabled)
         {
-            _isLogging = _client.SetLogFileName(new Common.String() {
-                Value = enabled
-                    ? "eyex.tsv"
-                    : string.Empty
-            }).Value;
+            _isLogging = _client.SetLogFileName(new Common.String(
+                filename ?? string.Empty
+            )).Value;
         }
     }
 

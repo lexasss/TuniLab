@@ -1,12 +1,12 @@
 ﻿using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Microsoft.Extensions.Options;
-using System.Transactions;
 
 namespace GrpcClients;
 
-public sealed class LeapMotionClient 
-    : Client<LeapMotion.Dispatcher.DispatcherClient, LeapMotion.Event>
+public sealed class LeapMotionClient :
+    Client<LeapMotion.Dispatcher.DispatcherClient, LeapMotion.Event>,
+    IStreammable
 {
     public event EventHandler<bool>? ConnectionChanged;
     public event EventHandler<bool>? HandVisibilityChanged;
@@ -47,6 +47,21 @@ public sealed class LeapMotionClient
 
         _isStreamingData = false;
         _ = _client.Stop(new Empty());
+    }
+
+    public void UpdateLoggingSettings(string? filename = "leap.tsv")
+    {
+        if (!_isAvailable)
+            return;
+
+        var isLoggingEnabled = !string.IsNullOrEmpty(filename);
+
+        if (_isLogging != isLoggingEnabled)
+        {
+            _isLogging = _client.SetLogFileName(new Common.String(
+                filename ?? string.Empty
+            )).Value;
+        }
     }
 
     public void Configure(LeapMotion.ConfigType config)
@@ -93,21 +108,6 @@ public sealed class LeapMotionClient
             Translation = translation,
             Scale = scale
         });
-    }
-
-    public void SetLoggingEnabled(bool enabled)
-    {
-        if (!_isAvailable)
-            return;
-
-        if (_isLogging != enabled)
-        {
-            _isLogging = _client.SetLogFileName(new Common.String() {
-                Value = enabled
-                    ? "leap.tsv"
-                    : string.Empty
-            }).Value;
-        }
     }
 
     #region Internal

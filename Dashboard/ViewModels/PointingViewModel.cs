@@ -116,7 +116,7 @@ public partial class PointingViewModel : ObservableObject
 
     partial void OnIsLoggingChanged(bool value)
     {
-        _client.SetLoggingEnabled(value);
+        _client.UpdateLoggingSettings(value ? "pointing.tsv" : null);
         IsLogging = _client.IsLogging;
     }
 

@@ -131,7 +131,7 @@ public partial class TensionRViewModel : ObservableObject
 
     partial void OnIsLoggingChanged(bool value)
     {
-        _client.SetLoggingEnabled(value);
+        _client.UpdateLoggingSettings(value ? "tensionr.tsv" : null);
     }
 
     partial void OnTensionChanged(int value)

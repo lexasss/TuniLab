@@ -122,12 +122,6 @@ internal class BeltsTension : IController
         return _isBeltEnabled;
     }
 
-    public void Dispose()
-    {
-        _belts.Dispose();
-        GC.SuppressFinalize(this);
-    }
-
     #region Internal
 
     const string TENSIONR_PORT_DESCRIPTION = "Silicon Labs CP210x USB to UART Bridge";

@@ -36,13 +36,6 @@ internal class RollingSirene : IController
         };
     }
 
-    public void Dispose()
-    {
-        _soundPlayer.Dispose();
-        _streamDeck.Dispose();
-        GC.SuppressFinalize(this);
-    }
-
     #region Internal
 
     const string WALL_SPEAKERS_DEVICE = "(2- MOTU Pro Audio)";
@@ -222,7 +215,7 @@ internal class RollingSirene : IController
                 _soundPlayer.SetChannelMap(map);
             }
 
-            _soundPlayer.Stop();
+            _soundPlayer.Clear();
             sd.IsPlaying = false;
             Console.WriteLine(" stopped");
         });
@@ -287,7 +280,7 @@ internal class RollingSirene : IController
                 _soundPlayer.SetChannelMap(map);
             }
 
-            _soundPlayer.Stop();
+            _soundPlayer.Clear();
             sd.IsPlaying = false;
             Console.WriteLine(" stopped");
         });

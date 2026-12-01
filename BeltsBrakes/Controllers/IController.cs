@@ -1,6 +1,6 @@
 ﻿namespace BeltsBrakes.Controllers;
 
-internal interface IController : IDisposable
+internal interface IController
 {
     static virtual Type[] RequiredGrpcClients { get; } = [];
 }

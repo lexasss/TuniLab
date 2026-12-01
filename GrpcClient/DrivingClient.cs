@@ -4,8 +4,9 @@ using Microsoft.Extensions.Options;
 
 namespace GrpcClients;
 
-public sealed class DrivingClient 
-    : Client<Driving.Dispatcher.DispatcherClient, Driving.Event>
+public sealed class DrivingClient :
+    Client<Driving.Dispatcher.DispatcherClient, Driving.Event>,
+    IStreammable
 {
     public event EventHandler<bool>? BaseConnectionChanged;
     public event EventHandler<bool>? WheelConnectionChanged;
@@ -86,18 +87,18 @@ public sealed class DrivingClient
         _ = _client.Stop(new Empty());
     }
 
-    public void SetLoggingEnabled(bool enabled)
+    public void UpdateLoggingSettings(string? filename = "driving.tsv")
     {
         if (!_isAvailable)
             return;
 
-        if (_isLogging != enabled)
+        var isLoggingEnabled = !string.IsNullOrEmpty(filename);
+
+        if (_isLogging != isLoggingEnabled)
         {
             _isLogging = _client.SetLogFileName(new Common.String(
-                enabled
-                    ? "driving.tsv"
-                    : string.Empty)
-            ).Value;
+                filename ?? string.Empty
+            )).Value;
         }
     }
 

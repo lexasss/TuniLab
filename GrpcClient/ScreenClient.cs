@@ -4,8 +4,10 @@ using Microsoft.Extensions.Options;
 
 namespace GrpcClients;
 
-public sealed class ScreenClient 
-    : Client<Screen.Dispatcher.DispatcherClient, Screen.Event>
+public sealed class ScreenClient :
+    Client<Screen.Dispatcher.DispatcherClient, Screen.Event>,
+    IFileStorage,
+    IClearable
 {
     public event EventHandler<string>? MediaHidden;
 
@@ -21,6 +23,36 @@ public sealed class ScreenClient
 
         base.Dispose();
     }
+
+    public async Task<Common.UploadResult> UploadFile(string filename)
+    {
+        if (!_isAvailable)
+            return new Common.UploadResult()
+            {
+                ErrorMessage = "Service unavailable"
+            };
+
+        using var call = _client.UploadFile();
+        return await FileService.UploadFile(call, filename, "image");
+    }
+
+    public async Task<string[]> GetFiles()
+    {
+        if (!_isAvailable)
+            return [];
+
+        var response = await _client.GetFileListAsync(new Empty());
+        return response.Items.ToArray();
+    }
+
+    public void Clear()
+    {
+        if (!_isAvailable)
+            return;
+
+        _ = _client.Close(new Common.String { Value = string.Empty });
+    }
+
 
     public Screen.Screens GetScreens()
     {
@@ -59,26 +91,6 @@ public sealed class ScreenClient
             return;
 
         _ = _client.Close(new Common.String { Value = id ?? string.Empty });
-    }
-
-    public async Task<Common.UploadResult> UploadFile(string filename)
-    {
-        if (!_isAvailable)
-            return new Common.UploadResult() { 
-                ErrorMessage = "Service unavailable"
-            };
-
-        using var call = _client.UploadFile();
-        return await FileService.UploadFile(call, filename, "image");
-    }
-
-    public async Task<string[]> GetFiles()
-    {
-        if (!_isAvailable)
-            return [];
-
-        var response = await _client.GetFileListAsync(new Empty());
-        return response.Items.ToArray();
     }
 
     #region Internal

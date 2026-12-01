@@ -70,7 +70,7 @@ public partial class LeapMotionViewModel : ObservableObject
 
     partial void OnIsLoggingChanged(bool value)
     {
-        _client.SetLoggingEnabled(value);
+        _client.UpdateLoggingSettings(value ? "leapmotion.tsv" : null);
     }
 
     partial void OnConfigChanged(LeapMotion.ConfigType value)

@@ -77,7 +77,7 @@ public partial class SmartEyeViewModel : ObservableObject
 
     partial void OnIsLoggingChanged(bool value)
     {
-        _client.SetLoggingEnabled(value);
+        _client.UpdateLoggingSettings(value ? "smarteye.tsv" : null);
     }
 
     private void SetIntersection(SmartEye.Intersection intersection) =>
