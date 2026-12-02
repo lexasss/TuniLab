@@ -15,8 +15,8 @@
     </UserControl.Resources>
 
     <Border Style="{StaticResource Card}">
-        <StackPanel>
-            <StackPanel.Resources>
+        <Grid>
+            <Grid.Resources>
                 <Style TargetType="Slider" BasedOn="{StaticResource MaterialDesign3.MaterialDesignSlider}">
                     <Setter Property="Minimum" Value="-1.0"/>
                     <Setter Property="Maximum" Value="1.0"/>
@@ -25,46 +25,57 @@
                     <Setter Property="Foreground" Value="#FF5E6CB7"/>
                     <Setter Property="IsHitTestVisible" Value="False"/>
                 </Style>
-            </StackPanel.Resources>
-            <Label Style="{StaticResource Device}"
-                   Content="CARLA"/>
-            <StackPanel>
-                <widgets:Indicator IsOn="{Binding IsAvailable, Mode=OneWay}"
-                                   Margin="8,0"
-                                   Text="Available"/>
-                <Separator/>
-                <WrapPanel>
-                    <ToggleButton Style="{StaticResource Switch}"
-                                  IsChecked="{Binding IsStreaming}"/>
-                    <Label Style="{StaticResource RowHeader}"
-                           Content="Stream data"/>
-                </WrapPanel>
-                <WrapPanel>
-                    <ToggleButton Style="{StaticResource Switch}"
-                                  IsChecked="{Binding IsLogging}"/>
-                    <Label Style="{StaticResource RowHeader}"
-                           Content="Log data"/>
-                </WrapPanel>
-                <Separator/>
-                <Label>Fields</Label>
-                <ScrollViewer MaxHeight="168"
-                              VerticalScrollBarVisibility="Auto">
-                    <StackPanel IsEnabled="{Binding IsStreaming, Converter={StaticResource InvertBoolean}}">
-                        <ItemsControl ItemsSource="{Binding Fields}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <CheckBox Content="{Binding Name}"
-                                              IsChecked="{Binding IsChecked, Mode=TwoWay}" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </ScrollViewer>
+            </Grid.Resources>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            
+            <StackPanel Grid.Row="0">
+                <Label Style="{StaticResource Device}"
+                       Content="CARLA"/>
+                <StackPanel>
+                    <widgets:Indicator IsOn="{Binding IsAvailable, Mode=OneWay}"
+                                       Margin="8,0"
+                                       Text="Available"/>
+                    <Separator/>
+                    <WrapPanel>
+                        <ToggleButton Style="{StaticResource Switch}"
+                                      IsChecked="{Binding IsStreaming}"/>
+                        <Label Style="{StaticResource RowHeader}"
+                               Content="Stream data"/>
+                    </WrapPanel>
+                    <WrapPanel>
+                        <ToggleButton Style="{StaticResource Switch}"
+                                      IsChecked="{Binding IsLogging}"/>
+                        <Label Style="{StaticResource RowHeader}"
+                               Content="Log data"/>
+                    </WrapPanel>
+                    <Separator/>
+                    <Label>Fields</Label>
+                </StackPanel>
+            </StackPanel>
+            <ScrollViewer Grid.Row="1"
+                          MaxHeight="700"
+                          VerticalScrollBarVisibility="Auto">
+                <StackPanel IsEnabled="{Binding IsStreaming, Converter={StaticResource InvertBoolean}}">
+                    <ItemsControl ItemsSource="{Binding Fields}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Name}"
+                                          IsChecked="{Binding IsChecked, Mode=TwoWay}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+            <StackPanel Grid.Row="2">
                 <Separator/>
                 <TextBlock Style="{StaticResource Data}"
                            Text="{Binding Data, Mode=OneWay}"
                            Height="50"/>
             </StackPanel>
-        </StackPanel>
+        </Grid>
     </Border>
 </UserControl>

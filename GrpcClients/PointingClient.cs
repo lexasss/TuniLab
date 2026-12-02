@@ -15,7 +15,7 @@ public sealed class PointingClient :
     public bool IsStreamingData => _isStreamingData;
     public bool IsLogging => _isLogging;
 
-    public PointingClient(IOptions<AppSettings> appSettings)
+    public PointingClient(IOptions<GrpcSettings> appSettings)
         : base(appSettings, (int)Common.Ports.Pointing)
     {
         _client = new Pointing.Dispatcher.DispatcherClient(_channel);

@@ -22,7 +22,7 @@ public sealed class TobiiEyeXClient :
     public bool IsStreamingData => _isStreamingData;
     public bool IsLogging => _isLogging;
 
-    public TobiiEyeXClient(IOptions<AppSettings> appSettings)
+    public TobiiEyeXClient(IOptions<GrpcSettings> appSettings)
         : base(appSettings, (int)Common.Ports.TobiiEyeX)
     {
         _client = new Gaze.Dispatcher.DispatcherClient(_channel);

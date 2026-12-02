@@ -18,7 +18,7 @@ public sealed class TensionRClient :
     public bool IsConnected => _isConnected;
     public bool IsLogging => _isLogging;
 
-    public TensionRClient(IOptions<AppSettings> appSettings)
+    public TensionRClient(IOptions<GrpcSettings> appSettings)
         : base(appSettings, (int)Common.Ports.TensionR)
     {
         _client = new TensionR.Dispatcher.DispatcherClient(_channel);

@@ -15,7 +15,7 @@ public sealed class CameraClient :
     public Camera.Camera? Camera => _camera;
     public Camera.Stream? Stream => _stream;
 
-    public CameraClient(IOptions<AppSettings> appSettings)
+    public CameraClient(IOptions<GrpcSettings> appSettings)
         : base(appSettings, (int)Common.Ports.Camera)
     {
         _client = new Camera.Dispatcher.DispatcherClient(_channel);

@@ -15,7 +15,7 @@ public sealed class SmartEyeClient :
     public bool IsStreamingData => _isStreamingData;
     public bool IsLogging => _isLogging;
 
-    public SmartEyeClient(IOptions<AppSettings> appSettings)
+    public SmartEyeClient(IOptions<GrpcSettings> appSettings)
         : base(appSettings, (int)Common.Ports.SmartEye)
     {
         _client = new SmartEye.Dispatcher.DispatcherClient(_channel);

@@ -9,7 +9,7 @@ public sealed class ServerClient : IDisposable
     public string CoreVersion { get; }
     public string CoreBuildTime { get; }
 
-    public ServerClient(IOptions<AppSettings> appSettings)
+    public ServerClient(IOptions<GrpcSettings> appSettings)
     {
         try
         {

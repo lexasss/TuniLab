@@ -46,7 +46,7 @@ public partial class App : Application
             optional: false,
             reloadOnChange: false);
 
-        services.Configure<AppSettings>(config);
+        services.Configure<GrpcSettings>(config);
 
         services.AddSingleton<ServerClient>();
 

@@ -28,14 +28,14 @@ internal class Program
                 }
             }
         ),
-        new DemoCase<CarHorn>("Car Horn", 
-            "a sound is played upon pressing steering button [1] middle top-right: car horn"),
-        new DemoCase<CarTurnLights>("Car Turn Lights", 
-            "turn lights and sound are activated upon pulling the turn signal levers"),
+        new DemoCase<CarHorn>("Car Horn",
+            "a horn sound is played when the middle button in the steering wheel top-right zone is pressed"),
+        new DemoCase<CarTurnLights>("Car Turn Lights",
+            "turn lights and sound are activated when the turn signal levers are pulled"),
         new DemoCase<SpeedWarnSign>("Speed Warnings", 
             "the following sign is shown in the left mirror when speed exceeds [1] 15m/s: warning, [2] 19m/s: critical"),
-        new DemoCase<RollingSirene>("Sirene", 
-            "a sound is played upon pressing a StreamDeck button [1] blue: around the room, [2] pink: around the seat"),
+        new DemoCase<RollingSirene>("Sirene",
+            "a sound is played by pressing a StreamDeck button [1] blue: around the room, [2] pink: around the seat"),
         new DemoCase<HandGesturingZone>("Hand Gesturing Zone", 
             "a sound is played when the hand stays in the gesturing zone longer than 1 second"),
         new DemoCase<CentralConsoleScreen>("Long Gaze-Offs",
@@ -146,14 +146,14 @@ internal class Program
             optional: false,
             reloadOnChange: false);
 
-        services.Configure<AppSettings>(config);
+        services.Configure<GrpcSettings>(config);
 
         services.AddSingleton<ServerClient>();
 
         services.AddSingleton<TensionRClient>();
         services.AddSingleton<CarlaClient>(sp => {
             var carlaClient = new CarlaClient(
-                sp.GetRequiredService<IOptions<AppSettings>>()
+                sp.GetRequiredService<IOptions<GrpcSettings>>()
             );
             carlaClient.AvailabilityChanged += (s, e) =>
             {

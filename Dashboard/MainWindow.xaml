@@ -30,42 +30,43 @@
             <ColumnDefinition />
         </Grid.ColumnDefinitions>
 
-        <views:LeapMotion
+        <views:SoundPlayer
             Grid.Row="0"
             Grid.Column="0"
-            DataContext="{Binding LeapMotion}" />
-
-        <views:SmartEye
-            Grid.Row="0"
-            Grid.Column="1"
-            DataContext="{Binding SmartEye}" />
+            Grid.RowSpan="2"
+            DataContext="{Binding SoundPlayer}" />
 
         <views:Screen
             Grid.Row="0"
-            Grid.Column="2"
+            Grid.Column="1"
             DataContext="{Binding Screen}" />
 
         <views:Camera
             Grid.Row="0"
-            Grid.Column="3"
+            Grid.Column="2"
             DataContext="{Binding Camera}" />
 
-        <views:SoundPlayer
+        <views:LeapMotion
             Grid.Row="0"
-            Grid.RowSpan="2"
+            Grid.Column="3"
+            DataContext="{Binding LeapMotion}" />
+
+        <views:SmartEye
+            Grid.Row="0"
             Grid.Column="4"
-            DataContext="{Binding SoundPlayer}" />
+            DataContext="{Binding SmartEye}" />
 
         <views:Driving
             Grid.Row="0"
-            Grid.RowSpan="2"
             Grid.Column="5"
+            Grid.RowSpan="2"
             DataContext="{Binding Driving}" />
 
-        <views:Pointing
-            Grid.Row="1"
-            Grid.Column="0"
-            DataContext="{Binding Pointing}" />
+        <views:Carla
+            Grid.Row="0"
+            Grid.Column="6"
+            Grid.RowSpan="2"
+            DataContext="{Binding Carla}" />
 
         <views:TensionR
             Grid.Row="1"
@@ -77,15 +78,15 @@
             Grid.Column="2"
             DataContext="{Binding StreamDeck}" />
 
-        <views:TobiiEyeX
+        <views:Pointing
             Grid.Row="1"
             Grid.Column="3"
-            DataContext="{Binding TobiiEyeX}" />
+            DataContext="{Binding Pointing}" />
 
-        <views:Carla
-            Grid.Row="0"
-            Grid.Column="6"
-            DataContext="{Binding Carla}" />
+        <views:TobiiEyeX
+            Grid.Row="1"
+            Grid.Column="4"
+            DataContext="{Binding TobiiEyeX}" />
     </Grid>
 
 </Window>

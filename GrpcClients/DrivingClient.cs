@@ -28,7 +28,7 @@ public sealed class DrivingClient :
     public bool IsStreamingData => _isStreamingData;
     public bool IsLogging => _isLogging;
 
-    public DrivingClient(IOptions<AppSettings> appSettings)
+    public DrivingClient(IOptions<GrpcSettings> appSettings)
         : base(appSettings, (int)Common.Ports.Driving)
     {
         _client = new Driving.Dispatcher.DispatcherClient(_channel);

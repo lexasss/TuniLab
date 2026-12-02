@@ -15,7 +15,7 @@ public sealed class CarlaClient :
 
     public string[] Fields => _client.GetTelemetryFields(new Empty()).Items.ToArray();
 
-    public CarlaClient(IOptions<AppSettings> appSettings)
+    public CarlaClient(IOptions<GrpcSettings> appSettings)
         : base(appSettings, (int)Common.Ports.Carla)
     {
         _client = new Carla.Dispatcher.DispatcherClient(_channel);

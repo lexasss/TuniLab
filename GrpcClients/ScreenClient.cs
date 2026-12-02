@@ -11,7 +11,7 @@ public sealed class ScreenClient :
 {
     public event EventHandler<string>? MediaHidden;
 
-    public ScreenClient(IOptions<AppSettings> appSettings)
+    public ScreenClient(IOptions<GrpcSettings> appSettings)
         : base(appSettings, (int)Common.Ports.Screen)
     {
         _client = new Screen.Dispatcher.DispatcherClient(_channel);

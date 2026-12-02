@@ -13,7 +13,7 @@ public sealed class SoundPlayerClient :
 
     public event EventHandler<string>? PlaybackFinished;
 
-    public SoundPlayerClient(IOptions<AppSettings> appSettings)
+    public SoundPlayerClient(IOptions<GrpcSettings> appSettings)
         : base(appSettings, (int)Common.Ports.SoundPlayer)
     {
         _client = new SoundPlayer.Dispatcher.DispatcherClient(_channel);

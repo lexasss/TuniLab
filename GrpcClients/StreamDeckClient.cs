@@ -13,7 +13,7 @@ public sealed class StreamDeckClient :
 
     public bool IsConnected => _isConnected;
 
-    public StreamDeckClient(IOptions<AppSettings> appSettings)
+    public StreamDeckClient(IOptions<GrpcSettings> appSettings)
         : base(appSettings, (int)Common.Ports.StreamDeck)
     {
         _client = new StreamDeck.Dispatcher.DispatcherClient(_channel);

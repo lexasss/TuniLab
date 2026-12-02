@@ -16,7 +16,7 @@ public abstract class Client<T, U> : IDisposable, IClient
 
     public event EventHandler<bool>? AvailabilityChanged;
 
-    public Client(IOptions<AppSettings> appSettings, int port)
+    public Client(IOptions<GrpcSettings> appSettings, int port)
     {
         _channel = new Channel(
             appSettings.Value.ServerIp,

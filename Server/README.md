@@ -15,7 +15,7 @@ The tool initiates the following [gRPC services](../Core/README.md):
 - [TensionR belts](TensionR/README.md)
 - [Tobii EyeX eye tracker](TobiiEyeX/README.md)
 
-The server is designed to work with a single client app at a time.
-However, the server can stay running while the client app is restarted or replaced with another client app.
+The server is designed to work with a **single** client app at a time.
+However, it is not necessary to restart the server when a client app is restarted or replaced with another client app.
 
-Note that each service provides `bool IsAvailable()` method that does not tell whether corresponding device(s) is available but rather whether a client may use other methods and all required software is installed and all aother required services are running.
+Note that each service provides `bool IsAvailable()` method that does not tell whether corresponding device(s) is available but rather whether a client may use other methods and all required software is installed and all other required services are running.

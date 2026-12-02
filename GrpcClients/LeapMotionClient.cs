@@ -17,7 +17,7 @@ public sealed class LeapMotionClient :
     public bool IsStreamingData => _isStreamingData;
     public bool IsLogging => _isLogging;
 
-    public LeapMotionClient(IOptions<AppSettings> appSettings)
+    public LeapMotionClient(IOptions<GrpcSettings> appSettings)
         : base(appSettings, (int)Common.Ports.LeapMotion)
     {
         _client = new LeapMotion.Dispatcher.DispatcherClient(_channel);

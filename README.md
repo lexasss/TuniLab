@@ -1,30 +1,32 @@
 # Tuni Lab
 
-The software uniting all devices in some lab in Tampere University into a single service. Can
+The software uniting all devices in the Driving lab in Tampere University into a single service. 
+The software can
 
-- stream data
-  - also to a log file
-- stream events 
-- execute requests
+- stream data over a network connection using gRPC protocol
+- saves raw data to a log file
+- fire relevant events 
+- execute gRPC requests
 
 ## Supported devices
 
-- Leap Motion
-- Tobii EyeX
-- VI myGaze
+- Leap Motion hand tracker
+- Tobii EyeX gaze tracker
+- VI myGaze gaze tracker
 - Tension R Belts
-- CARLA telemetry
+- CARLA emulator (telemetry)
 - Simucube active pedals 
 - Simucube Tahko steering wheel
+- MECA passive pedals (brake and throttle)
 - StreamDeck keyboard
 - Web-cameras
 - Joysticks and gamepads
-- Screens
-- Sound outputs
+- Screens (as visual media presentation devices)
+- Sound devices
 
 ## Projects
 
-- Core: Definitions of gRPC services
-- Server: gRPC server. 
-- Dashboard: An example of gRPC client
-- Demo/BeltsBrakes: Tension R Belts are controlled using CARLA's telemetry
+- [Core](./Core/README.md): Definitions of gRPC services
+- [Server](./Server/README.md): gRPC server
+- [Dashboard](./Dashboard/README.md): An example of gRPC client
+- [Demo/AllLabDevices](./Demo/AllLabDevices/README.md): Demo app that involves all devices in the Driving lab
