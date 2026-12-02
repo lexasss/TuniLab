@@ -201,7 +201,7 @@ internal class PointingService :
 
     Controller? _controller;
 
-    private DeviceType ToDirectInputType(Proto.DeviceType type) =>
+    private static DeviceType ToDirectInputType(Proto.DeviceType type) =>
         type switch
         {
             Proto.DeviceType.Mouse => DeviceType.Mouse,

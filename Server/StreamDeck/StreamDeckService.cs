@@ -8,7 +8,9 @@ using Proto = global::StreamDeck;
 
 namespace Server.StreamDeck;
 
-internal class StreamDeckService : Proto.Dispatcher.DispatcherBase, IFileService
+internal class StreamDeckService : 
+    Proto.Dispatcher.DispatcherBase,
+    IFileService
 {
     public string StorageFolder { get; } = "deck";
 

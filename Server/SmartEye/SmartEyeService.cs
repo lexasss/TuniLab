@@ -17,8 +17,6 @@ internal class SmartEyeService :
 
         try
         {
-            SmartEyeTools.Options.Load(SE_CLIENT_OPTIONS_FILENAME);
-
             _baseService = new(_logger);
         }
         catch (Exception ex)
@@ -69,6 +67,11 @@ internal class SmartEyeService :
     {
         if (_seClient?.IsConnected != true)
         {
+            SmartEyeTools.Options.Instance.IntersectionSource =
+                (SmartEyeTools.IntersectionSource)request.IntersectionSource;
+            SmartEyeTools.Options.Instance.IntersectionSourceFiltered =
+                request.UseFilteredData;
+
             _seClient = new SmartEyeTools.Client();
             /* if Resquested set is not empty, then samples will not arrive
             _seClient.Requested.Append(SmartEyeTools.Data.Id.ClosestWorldIntersection);
@@ -80,11 +83,6 @@ internal class SmartEyeService :
                     Console.WriteLine($"Intersection = {intersection.ObjectName.AsString}");
                 }
             };*/
-
-            SmartEyeTools.Options.Instance.IntersectionSource =
-                (SmartEyeTools.IntersectionSource)request.IntersectionSource;
-            SmartEyeTools.Options.Instance.IntersectionSourceFiltered =
-                request.UseFilteredData;
 
             _planeMappingMode = request.PlaneMappingMode;
 
@@ -158,8 +156,6 @@ internal class SmartEyeService :
     }
 
     #region Internal
-
-    const string SE_CLIENT_OPTIONS_FILENAME = "se_client_options.json";
 
     readonly ILogger _logger;
     readonly Tools.TelemetryService<Common.Vector, Proto.Event>? _baseService;

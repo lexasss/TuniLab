@@ -39,8 +39,6 @@ internal class DrivingService :
             _connectionStatus.ArePedalsConnected = _pedals != null;
             _connectionStatus.IsActivePedalsHubConnected = _activePedals != null;
 
-            _logger.LogInformation("Running");
-
             _baseService = new(_logger);
 
             Task.Run(async () =>
@@ -57,12 +55,22 @@ internal class DrivingService :
                     ConnectionStatus = _connectionStatus
                 });
 
+                if (_connectionStatus.ArePedalsConnected)
+                    _logger.LogInformation("Found passive MECA pedals");
+                else
+                    _logger.LogWarning("Found no MECA pedals");
+
                 if (_connectionStatus.IsActiveBrakePedalConnected)
-                    _logger.LogInformation("Found BRAKE pedal");
-                if (_connectionStatus.IsActiveBrakePedalConnected)
-                    _logger.LogInformation("Found THROTTLE pedal");
+                    _logger.LogInformation("Found active brake pedal");
+
+                if (_connectionStatus.IsActiveThrottlePedalConnected)
+                    _logger.LogInformation("Found active throttle pedal");
+
                 if (_connectionStatus.IsWheelConnected)
-                    _logger.LogInformation("Found WHEEL");
+                    _logger.LogInformation("Found the steering wheel");
+                else
+                    _logger.LogWarning("Found no steering wheels (is it powered?)");
+
                 if (devices == Proto.SimucubeDevice.None)
                     _logger.LogWarning("Found no Simucube devices (is Simucube Tuner running?)");
                 else if ((devices & Proto.SimucubeDevice.BothPedals) == 0)

@@ -24,7 +24,7 @@ internal class CameraService :
 
             if (!_cameras.Any())
             {
-                _logger.LogWarning("No cameras found.");
+                _logger.LogWarning("Found no cameras.");
             }
             else foreach (var camera in _cameras)
             {
@@ -33,8 +33,6 @@ internal class CameraService :
             }
 
             _baseService = new(_logger);
-
-            _logger.LogInformation("Running");
         }
         catch (Exception)
         {

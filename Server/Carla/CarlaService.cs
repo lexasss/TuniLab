@@ -18,7 +18,6 @@ internal class CarlaService :
         CarlaSettings carlaSettings) : base()
     {
         _logger = loggerFactory.CreateLogger("CARL");
-        _logger.LogInformation("Running");
 
         _baseService = new(_logger);
         _isEmulating = carlaSettings.IsEmulating;
