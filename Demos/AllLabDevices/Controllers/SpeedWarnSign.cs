@@ -9,6 +9,11 @@ internal class SpeedWarnSign : IController
         typeof(ScreenClient)
     ];
 
+    public static string[] RequiredMediaFiles => [
+        WARNING_SIGN_FILENAME,
+        CRITICAL_SIGN_FILENAME
+    ];
+
     public SpeedWarnSign(
         CarlaClient carla,
         ScreenClient screen)
@@ -37,11 +42,11 @@ internal class SpeedWarnSign : IController
                 {
                     if (newSignState == SingState.Critical)
                     {
-                        _ = Show("critical-sign.png");
+                        _ = Show(CRITICAL_SIGN_FILENAME);
                     }
                     else if (newSignState == SingState.Warning && _lastSignState == SingState.None)
                     {
-                        _ = Show("warning-sign.png");
+                        _ = Show(WARNING_SIGN_FILENAME);
                     }
                     else
                     {
@@ -63,9 +68,12 @@ internal class SpeedWarnSign : IController
         Critical
     }
 
-    const float WarningSpeedThreshold = 15f;
-    const float CriticalSpeedThreshold = 19f;
-    const float Histeresis = 1f;
+    const string WARNING_SIGN_FILENAME = "warning-sign.png";
+    const string CRITICAL_SIGN_FILENAME = "critical-sign.png";
+
+    const float WARNING_SPEED_THRESHOLD = 15f;
+    const float CRITICAL_SPEED_THRESHOLD = 19f;
+    const float HISTERESIS = 1f;
 
     readonly ScreenClient _screen;
 
@@ -77,17 +85,17 @@ internal class SpeedWarnSign : IController
     private SingState CalculateSignState(float speed)
     {
         if (_lastSignState == SingState.Critical)
-            return GetSignState(speed, criticalSpeedThreshold: CriticalSpeedThreshold - Histeresis);
+            return GetSignState(speed, criticalSpeedThreshold: CRITICAL_SPEED_THRESHOLD - HISTERESIS);
         else if (_lastSignState == SingState.Warning)
-            return GetSignState(speed, warningSpeedThreshold: WarningSpeedThreshold - Histeresis);
+            return GetSignState(speed, warningSpeedThreshold: WARNING_SPEED_THRESHOLD - HISTERESIS);
         else
             return GetSignState(speed);
     }
 
     private SingState GetSignState(
         float speed,
-        float warningSpeedThreshold = WarningSpeedThreshold,
-        float criticalSpeedThreshold = CriticalSpeedThreshold)
+        float warningSpeedThreshold = WARNING_SPEED_THRESHOLD,
+        float criticalSpeedThreshold = CRITICAL_SPEED_THRESHOLD)
     {
         if (speed >= criticalSpeedThreshold)
             return SingState.Critical;

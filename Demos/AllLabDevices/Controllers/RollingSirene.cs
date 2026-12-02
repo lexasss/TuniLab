@@ -9,6 +9,10 @@ internal class RollingSirene : IController
         typeof(StreamDeckClient)
     ];
 
+    public static string[] RequiredSoundFiles => [
+        COUNTING_SOUND_FILENAME
+    ];
+
     public RollingSirene(
         SoundPlayerClient soundPlayer,
         StreamDeckClient streamDeck)
@@ -43,6 +47,7 @@ internal class RollingSirene : IController
     const string CABIN_SPEAKERS_DEVICE = "(MOTU Pro Audio)";
     const int CABIN_SPEAKERS_COUNT = 8;
     const int CHANNEL_MAP_UPDATE_INTERVAL = 40; // ms
+    const string COUNTING_SOUND_FILENAME = "counting.mp3";
 
     class SoundDevice(
         string location,
@@ -71,7 +76,7 @@ internal class RollingSirene : IController
 
     readonly SoundPlayer.FileDescription _fileCounting = new()
     {
-        Filename = "counting.mp3"
+        Filename = COUNTING_SOUND_FILENAME
     };
 
     SoundDevice? _wallsSoundDevice;

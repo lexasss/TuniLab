@@ -2,7 +2,7 @@
 
 namespace AllLabDevices.Controllers;
 
-internal class CentralConsoleScreen : IController, IDisposable
+internal class CentralConsoleScreen : IController
 {
     public static Type[] RequiredGrpcClients => [
         typeof(SoundPlayerClient),
@@ -37,18 +37,6 @@ internal class CentralConsoleScreen : IController, IDisposable
             {
                 _accumulatedTime = Math.Max(0, _accumulatedTime - 10);
             }
-
-            /*
-            if (e.Name == SE_PLANE_NAME && !_isLookingAt)
-            {
-                _isLookingAt = true;
-                _timer.Start();
-            }
-            else if (e.Name != SE_PLANE_NAME && _isLookingAt)
-            {
-                _isLookingAt = false;
-                _timer.Stop();
-            }*/
         };
 
         if (_smartEye.IsAvailable)
@@ -56,15 +44,6 @@ internal class CentralConsoleScreen : IController, IDisposable
         else
             _smartEye.AvailabilityChanged += (s, e) =>
                 _ = Connect();
-
-        _timer.Elapsed += (s, e) =>
-            _ = _soundPlayer.PlayTone(_tone440);
-    }
-
-    public void Dispose()
-    {
-        _timer.Dispose();
-        GC.SuppressFinalize(this);
     }
 
     #region Internal
@@ -75,11 +54,7 @@ internal class CentralConsoleScreen : IController, IDisposable
 
     readonly SoundPlayerClient _soundPlayer;
     readonly SmartEyeClient _smartEye;
-    readonly System.Timers.Timer _timer = new(LONG_GAZE_THRESHOLD) { 
-        AutoReset = false 
-    };
 
-    //bool _isLookingAt = false;
     int _accumulatedTime = 0;
 
     readonly SoundPlayer.ToneDescription _tone440 = new()

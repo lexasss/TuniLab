@@ -10,6 +10,15 @@ internal class CarTurnLights : IController
         typeof(DrivingClient)
     ];
 
+    public static string[] RequiredMediaFiles => [
+        TURN_SIGN_LEFT_FILENAME,
+        TURN_SIGN_RIGHT_FILENAME
+    ];
+
+    public static string[] RequiredSoundFiles => [
+        SOUND_FILENAME
+    ];
+
     public CarTurnLights(
         SoundPlayerClient soundPlayer,
         ScreenClient screen,
@@ -60,15 +69,16 @@ internal class CarTurnLights : IController
     #region Internal
 
     enum Direction { Left, Right }
-    record TurnSign(string ScreenName, float XPosition);
+    record TurnSign(string ScreenName, string ImageFilename, float XPosition);
 
-    const int turnSignalDurationMs = 2000;
-    const string SOUND_FILENAME = "car-turning-signal.mp3";
-    const string LIGHT_FILENAME = "car-turning-sign.png";
+    const int TURN_DURATION = 2000; // ms
+    const string SOUND_FILENAME = "car-turn-signal.mp3";
+    const string TURN_SIGN_LEFT_FILENAME = "car-turn-left-sign.png";
+    const string TURN_SIGN_RIGHT_FILENAME = "car-turn-right-sign.png";
 
     readonly Dictionary<Direction, TurnSign> _turnSigns = new() {
-        { Direction.Left, new TurnSign("Dashboard", 150) },
-        { Direction.Right, new TurnSign("Dashboard", 1670) },
+        { Direction.Left, new TurnSign("Dashboard", TURN_SIGN_LEFT_FILENAME, 150) },
+        { Direction.Right, new TurnSign("Dashboard", TURN_SIGN_RIGHT_FILENAME, 1670) },
     };
 
     readonly SoundPlayerClient _soundPlayer;
@@ -115,11 +125,11 @@ internal class CarTurnLights : IController
             return;
 
         _mediaId = await _screen.Show(
-            LIGHT_FILENAME,
+            turnSign.ImageFilename,
             screen.Id,
             new Common.Point() { X = turnSign.XPosition, Y = 30 },
             new Common.Size() { Width = 100, Height = 100},
-            turnSignalDurationMs);
+            TURN_DURATION);
     }
 
     #endregion

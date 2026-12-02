@@ -11,6 +11,8 @@ interface IDemoCase<out T> where T : IController
     bool IsEnabled { get; set; }
     T? Controller { get; }
     Type[] RequiredGrpcClients => T.RequiredGrpcClients;
+    string[] RequiredMediaFiles => T.RequiredMediaFiles;
+    string[] RequiredSoundFiles => T.RequiredSoundFiles;
     void Run(IHost host);
 }
 

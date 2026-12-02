@@ -9,6 +9,10 @@ internal class CarHorn : IController
         typeof(DrivingClient)
     ];
 
+    public static string[] RequiredSoundFiles => [
+        SOUND_FILENAME
+    ];
+
     public CarHorn(
         SoundPlayerClient soundPlayer,
         DrivingClient driving)
@@ -16,7 +20,7 @@ internal class CarHorn : IController
         _soundPlayer = soundPlayer;
         _soundPlayer.PlaybackFinished += (s, e) =>
         {
-            if (e.StartsWith("car-horn"))
+            if (e.Equals(SOUND_FILENAME, StringComparison.CurrentCultureIgnoreCase))
             {
                 _isPlayingHornSound = false;
             }
@@ -32,7 +36,7 @@ internal class CarHorn : IController
                     _soundPlayer.DeviceId = string.Empty; // default device
                     _ = _soundPlayer.PlayFile(new SoundPlayer.FileDescription
                     {
-                        Filename = "car-horn.mp3"
+                        Filename = SOUND_FILENAME
                     });
                     _isPlayingHornSound = true;
                 }
@@ -43,6 +47,8 @@ internal class CarHorn : IController
     }
 
     #region Internal
+
+    const string SOUND_FILENAME = "car-horn.mp3";
 
     readonly SoundPlayerClient _soundPlayer;
     readonly DrivingClient _driving;

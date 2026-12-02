@@ -9,6 +9,11 @@ internal class HandGesturingZone : IController, IDisposable
         typeof(LeapMotionClient)
     ];
 
+    public static string[] RequiredSoundFiles => [
+        SOUND_IN_FILENAME,
+        SOUND_OUT_FILENAME
+    ];
+
     public HandGesturingZone(
         SoundPlayerClient soundPlayer,
         LeapMotionClient leapMotion)
@@ -49,6 +54,9 @@ internal class HandGesturingZone : IController, IDisposable
 
     #region Internal
 
+    const string SOUND_IN_FILENAME = "in.mp3";
+    const string SOUND_OUT_FILENAME = "out.mp3";
+
     readonly static Common.Vector ZONE_CORNER_1 = new()
     {
         X = -80,
@@ -71,12 +79,12 @@ internal class HandGesturingZone : IController, IDisposable
 
     readonly SoundPlayer.FileDescription _fileIn = new()
     {
-        Filename = "in.mp3"
+        Filename = SOUND_IN_FILENAME
     };
 
     readonly SoundPlayer.FileDescription _fileOut = new()
     {
-        Filename = "out.mp3"
+        Filename = SOUND_OUT_FILENAME
     };
 
     private void SetGesturingZone()

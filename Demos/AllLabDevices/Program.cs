@@ -102,6 +102,11 @@ internal class Program
                 .ToArray();
             if (!communicator.CheckClientAvailablility(requiredClients))
                 throw new InvalidOperationException("One or more required clients are not available.");
+            if (!await CheckAssets(host.Services, 
+                    _demoCases.Where(dc => dc.IsEnabled),
+                    _logger))
+                throw new InvalidOperationException("One or more required assets are not located in the Server's folder.\n" + 
+                    "Please copy the missing files to the Server's media/sounds folder from the Assets folder.");
 
             if (requiredClients.Any(rc => rc == typeof(CarlaClient)))
                 Console.WriteLine("Run CARLA and start driving.\n");
@@ -185,7 +190,8 @@ internal class Program
     }
 
     private static async Task<bool> CheckCoreVersion(
-        IServiceProvider services, ILogger<Program> logger)
+        IServiceProvider services, 
+        ILogger<Program> logger)
     {
         try
         {
@@ -217,6 +223,44 @@ internal class Program
             logger.LogCritical(ex.Message);
             Console.WriteLine("Terminating the app...");
 
+            return false;
+        }
+
+        return true;
+    }
+
+    private static async Task<bool> CheckAssets(
+        IServiceProvider services,
+        IEnumerable<IDemoCase<IController>> demoCases,
+        ILogger<Program> logger)
+    {
+        try
+        {
+            var screen = services.GetRequiredService<ScreenClient>();
+            var soundPlayer = services.GetRequiredService<SoundPlayerClient>();
+
+            var existingMediaFiles = await screen.GetFiles();
+            var existingSoundFiles = await soundPlayer.GetFiles();
+
+            var missingMediaFiles = demoCases.SelectMany(dc => dc.RequiredMediaFiles)
+                .Distinct()
+                .Where(f => !existingMediaFiles.Contains(f))
+                .ToList();
+            missingMediaFiles.ForEach(f => logger.LogError("Missing media file: {file}", f));
+
+            var missingSoundFiles = demoCases.SelectMany(dc => dc.RequiredSoundFiles)
+                .Distinct()
+                .Where(f => !existingSoundFiles.Contains(f))
+                .ToList();
+            missingSoundFiles.ForEach(f => logger.LogError("Missing sound file: {file}", f));
+
+            if (missingMediaFiles.Count != 0 || missingSoundFiles.Count != 0)
+            {
+                return false;
+            }
+        }
+        catch
+        {
             return false;
         }
 
