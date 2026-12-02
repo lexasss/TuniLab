@@ -1,17 +1,18 @@
-﻿using BeltsBrakes.Controllers;
+﻿using AllLabDevices.Controllers;
 using GrpcClients;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Console;
+using Microsoft.Extensions.Options;
 
-namespace BeltsBrakes;
+namespace AllLabDevices;
 
 internal class Program
 {
     static readonly IDemoCase<IController>[] _demoCases = [
-        new DemoCase<BeltsTension>("Belt brakes", 
+        new DemoCase<BeltsTension>("Belts & Brakes", 
             "belt is tighten on sudden brakes",
             ctrl => {
                 if (!ctrl.SelectComPort(_logger))
@@ -27,17 +28,17 @@ internal class Program
                 }
             }
         ),
-        new DemoCase<CarHorn>("Car horn", 
+        new DemoCase<CarHorn>("Car Horn", 
             "a sound is played upon pressing steering button [1] middle top-right: car horn"),
-        new DemoCase<CarTurnLights>("Car turn lights", 
+        new DemoCase<CarTurnLights>("Car Turn Lights", 
             "turn lights and sound are activated upon pulling the turn signal levers"),
-        new DemoCase<SpeedWarnSign>("Speed warning", 
+        new DemoCase<SpeedWarnSign>("Speed Warnings", 
             "the following sign is shown in the left mirror when speed exceeds [1] 15m/s: warning, [2] 19m/s: critical"),
         new DemoCase<RollingSirene>("Sirene", 
             "a sound is played upon pressing a StreamDeck button [1] blue: around the room, [2] pink: around the seat"),
-        new DemoCase<HandGesturingZone>("Hand gesturing zone", 
+        new DemoCase<HandGesturingZone>("Hand Gesturing Zone", 
             "a sound is played when the hand stays in the gesturing zone longer than 1 second"),
-        new DemoCase<CentralConsoleScreen>("Long gaze-off detector",
+        new DemoCase<CentralConsoleScreen>("Long Gaze-Offs",
             "a sound is played when gaze is directed to central console for longer than 2.5 seconds",
             ctrl => {
                 ctrl.ConnectionAttempt += (s, e) => {
@@ -77,7 +78,7 @@ internal class Program
             return;
         }
 
-        Console.WriteLine("Belts & Brakes is running");
+        Console.WriteLine("All-Lab-Devices demo is running");
         Console.WriteLine("\nEnabled effects (type Y to enable all):");
 
         bool acceptAll = false;
@@ -145,13 +146,32 @@ internal class Program
         services.AddSingleton<ServerClient>();
 
         services.AddSingleton<TensionRClient>();
-        services.AddSingleton<CarlaClient>();
+        services.AddSingleton<CarlaClient>(sp => {
+            var carlaClient = new CarlaClient(
+                sp.GetRequiredService<IOptions<AppSettings>>()
+            );
+            carlaClient.AvailabilityChanged += (s, e) =>
+            {
+                if (e)
+                    carlaClient.SetStreamingFields(["speed", "gforce_longitudinal"]);
+            };
+            return carlaClient;
+        });
         services.AddSingleton<ScreenClient>();
         services.AddSingleton<DrivingClient>();
         services.AddSingleton<SoundPlayerClient>();
         services.AddSingleton<StreamDeckClient>();
         services.AddSingleton<LeapMotionClient>();
         services.AddSingleton<SmartEyeClient>();
+
+        services.AddSingleton<IClient>(sp => sp.GetRequiredService<TensionRClient>());
+        services.AddSingleton<IClient>(sp => sp.GetRequiredService<CarlaClient>());
+        services.AddSingleton<IClient>(sp => sp.GetRequiredService<ScreenClient>());
+        services.AddSingleton<IClient>(sp => sp.GetRequiredService<DrivingClient>());
+        services.AddSingleton<IClient>(sp => sp.GetRequiredService<SoundPlayerClient>());
+        services.AddSingleton<IClient>(sp => sp.GetRequiredService<StreamDeckClient>());
+        services.AddSingleton<IClient>(sp => sp.GetRequiredService<LeapMotionClient>());
+        services.AddSingleton<IClient>(sp => sp.GetRequiredService<SmartEyeClient>());
 
         services.AddSingleton<Communicator>();
 
@@ -207,7 +227,8 @@ internal class Program
     {
         var c = '\0';
 
-        Console.Write($" - {demoCase.Prompt}" + (acceptAll ? "[Y] " : " [Y/n] "));
+        Console.WriteLine($" - {demoCase.Name}");
+        Console.Write($"     {demoCase.Prompt}" + (acceptAll ? "[Y] " : " [Y/n] "));
         if (!acceptAll)
         {
             c = Console.ReadKey(true).KeyChar;

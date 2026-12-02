@@ -26,7 +26,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Core\Core.csproj" />
-    <ProjectReference Include="..\GrpcClient\GrpcClients.csproj" />
+    <ProjectReference Include="..\GrpcClients\GrpcClients.csproj" />
     <ProjectReference Include="..\Tools\Tools.csproj" />
   </ItemGroup>
 

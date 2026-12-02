@@ -1,4 +1,4 @@
-﻿namespace BeltsBrakes.Controllers;
+﻿namespace AllLabDevices.Controllers;
 
 internal interface IController
 {

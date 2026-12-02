@@ -1,40 +1,16 @@
 ﻿using GrpcClients;
 
-namespace BeltsBrakes;
+namespace AllLabDevices;
 
 internal class Communicator
 {
     public IClient[] Clients { get; }
 
-    public Communicator(
-        CarlaClient carlaClient,
-        TensionRClient tensionRClient,
-        ScreenClient screenClient,
-        DrivingClient drivingClient,
-        SoundPlayerClient soundPlayerClient,
-        StreamDeckClient streamDeckClient,
-        LeapMotionClient leapMotionClient,
-        SmartEyeClient smartEyeClient)
+    public Communicator(IEnumerable<IClient> clients)
     {
-        _carla = carlaClient;
-        _tensionR = tensionRClient;
-        _screen = screenClient;
-        _driving = drivingClient;
-        _soundPlayer = soundPlayerClient;
-        _streamDeck = streamDeckClient;
-        _leapMotion = leapMotionClient;
-        _smartEye = smartEyeClient;
+        _carla = (CarlaClient)clients.First(client => client is CarlaClient);
 
-        Clients = [
-            _carla,
-            _tensionR,
-            _screen,
-            _driving,
-            _soundPlayer,
-            _streamDeck,
-            _leapMotion,
-            _smartEye,
-        ];
+        Clients = clients.ToArray();
 
         _requiredClients = Clients;    // by default, all clients are required
     }
@@ -73,7 +49,7 @@ internal class Communicator
         foreach (var client in _requiredClients)
         {
             if (client is IStreammable streammableClient)
-                streammableClient.Start();
+                streammableClient.Stop();
             if (client is IClearable clearableClient)
                 clearableClient.Clear();
         }
@@ -82,13 +58,6 @@ internal class Communicator
     #region Internal
 
     readonly CarlaClient _carla;
-    readonly TensionRClient _tensionR;
-    readonly ScreenClient _screen;
-    readonly DrivingClient _driving;
-    readonly SoundPlayerClient _soundPlayer;
-    readonly StreamDeckClient _streamDeck;
-    readonly LeapMotionClient _leapMotion;
-    readonly SmartEyeClient _smartEye;
 
     IClient[] _requiredClients;
 

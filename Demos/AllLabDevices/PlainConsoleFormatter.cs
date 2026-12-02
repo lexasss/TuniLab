@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Logging.Console;
 
-namespace BeltsBrakes;
+namespace AllLabDevices;
 
 public sealed class PlainConsoleFormatter : ConsoleFormatter
 {

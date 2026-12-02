@@ -1,7 +1,7 @@
 ﻿using GrpcClients;
 using Microsoft.Extensions.Logging;
 
-namespace BeltsBrakes.Controllers;
+namespace AllLabDevices.Controllers;
 
 internal class BeltsTension : IController
 {

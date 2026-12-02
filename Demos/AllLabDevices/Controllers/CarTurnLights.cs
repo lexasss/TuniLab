@@ -1,6 +1,6 @@
 ﻿using GrpcClients;
 
-namespace BeltsBrakes.Controllers;
+namespace AllLabDevices.Controllers;
 
 internal class CarTurnLights : IController
 {

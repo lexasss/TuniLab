@@ -1,8 +1,8 @@
-﻿using BeltsBrakes.Controllers;
+﻿using AllLabDevices.Controllers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-namespace BeltsBrakes;
+namespace AllLabDevices;
 
 interface IDemoCase<out T> where T : IController
 {
