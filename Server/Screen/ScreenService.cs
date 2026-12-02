@@ -6,16 +6,20 @@ using Proto = global::Screen;
 
 namespace Server.Screen;
 
-public class ScreenService :
+internal class ScreenService :
     Proto.Dispatcher.DispatcherBase,
     IFileService
 {
     public string StorageFolder { get; } = "media";
     public bool IsAvailable() => true;
 
-    public ScreenService(ILoggerFactory loggerFactory) : base()
+    public ScreenService(
+        ILoggerFactory loggerFactory,
+        ScreenSettings screenSettings) : 
+        base()
     {
         _logger = loggerFactory.CreateLogger("SCRN");
+        _knownScreens = screenSettings.KnownScreens;
 
         UpdateScreenList();
 
@@ -183,16 +187,8 @@ public class ScreenService :
         ..MediaWindow.SupportedVideoFormats
     ];
 
-    readonly Dictionary<(string, int?), string> _knownScreens = new()
-    {
-        { ("NV Surround", null), "Main" },
-        { ("WIMAXIT", 0), "Left mirror" },
-        { ("WIMAXIT", null), "Right mirror" },
-        { ("12.3FHD", null), "Rear view" },
-        { ("L29w-30", null), "Dashboard" },
-    };
-
     readonly ILogger _logger;
+    readonly KnowScreenSettings[] _knownScreens;
     readonly Tools.Service<Proto.Event> _baseService;
     readonly List<Proto.Screen> _screens = [];
     readonly Dictionary<string, MediaWindow> _media = [];
@@ -223,19 +219,19 @@ public class ScreenService :
 
     private string ToKnownScreenName(Screen screen)
     {
-        var sameNameScreens = _knownScreens.Where(kv => kv.Key.Item1 == screen.Name);
+        var sameNameScreens = _knownScreens.Where(s => s.Monitor == screen.Name);
 
         if (sameNameScreens.Count() == 1)
         {
-            return sameNameScreens.First().Value;
+            return sameNameScreens.First().Name;
         }
         else if (sameNameScreens.Count() > 1)
         {
-            foreach (var kv in sameNameScreens)
+            foreach (var s in sameNameScreens)
             {
-                if (kv.Key.Item2 == screen.X || kv.Key.Item2 == null)
+                if (s.OffsetX == screen.X || s.OffsetX == null)
                 {
-                    return kv.Value;
+                    return s.Name;
                 }
             }
         }

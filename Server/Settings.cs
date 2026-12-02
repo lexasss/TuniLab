@@ -3,6 +3,7 @@
 internal class Settings
 {
     public CarlaSettings Carla { get; set; } = new();
+    public ScreenSettings Screen { get; set; } = new([]);
 }
 
 internal record class CarlaSettings(
@@ -10,4 +11,13 @@ internal record class CarlaSettings(
     int Port = 20777,
     bool IsEmulating = false,
     bool IsVerbose = false
+);
+
+internal record KnowScreenSettings(
+    string Name,
+    string Monitor,
+    int? OffsetX = null
+);
+internal record class ScreenSettings(
+    KnowScreenSettings[] KnownScreens
 );

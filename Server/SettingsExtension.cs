@@ -18,8 +18,9 @@ public static class SettingsExtensions
         // Register the root Settings object
         services.AddSingleton(sp => sp.GetRequiredService<IOptions<Settings>>().Value);
 
-        // Register individual settings classes
+        // Register settings for individual services
         services.AddSingleton(sp => sp.GetRequiredService<Settings>().Carla);
+        services.AddSingleton(sp => sp.GetRequiredService<Settings>().Screen);
 
         return services;
     }

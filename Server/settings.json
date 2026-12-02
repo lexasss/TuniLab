@@ -4,5 +4,34 @@
     "Port": 20777,
     "IsEmulating": false,
     "IsVerbose": false
+  },
+  "Screen": {
+    "KnownScreens": [
+      {
+        "Name": "Dashboard",
+        "Monitor": "L29w-30"
+      },
+      {
+        "Name": "Main",
+        "Monitor": "NV Surround"
+      },
+      {
+        "Name": "Left mirror",
+        "Monitor": "WIMAXIT",
+        "OffsetX": 0
+      },
+      {
+        "Name": "Right mirror",
+        "Monitor": "WIMAXIT"
+      },
+      {
+        "Name": "Rear view",
+        "Monitor": "12.3FHD"
+      },
+      {
+        "Name": "Desktop",
+        "Monitor": "U28E570"
+      }
+    ]
   }
 }

@@ -7,7 +7,7 @@ using Proto = global::SoundPlayer;
 
 namespace Server.SoundPlayer;
 
-public class SoundPlayerService :
+internal class SoundPlayerService :
     Proto.Dispatcher.DispatcherBase,
     IFileService
 {
