@@ -21,8 +21,6 @@ public partial class TensionRViewModel : ObservableObject
     [ObservableProperty]
     public partial string Data { get; set; } = string.Empty;
     [ObservableProperty]
-    public partial bool IsLogging { get; set; } = false;
-    [ObservableProperty]
     public partial int Tension { get; set; } = 0;
     [ObservableProperty]
     public partial TensionR.Side Side { get; set; } =  TensionR.Side.Both;
@@ -43,7 +41,6 @@ public partial class TensionRViewModel : ObservableObject
             IsConnected = _client.IsConnected;
             IsCalibrated = _client.IsCalibrated;
             IsEnabled = _client.IsEnabled;
-            IsLogging = _client.IsLogging;
 
             OnPropertyChanged(nameof(IsAvailable));
         };
@@ -127,11 +124,6 @@ public partial class TensionRViewModel : ObservableObject
             _client.Start();
         else
             _client.Stop();
-    }
-
-    partial void OnIsLoggingChanged(bool value)
-    {
-        _client.UpdateLoggingSettings(value ? "tensionr.tsv" : null);
     }
 
     partial void OnTensionChanged(int value)

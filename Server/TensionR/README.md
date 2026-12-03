@@ -16,8 +16,8 @@ The service checks logging, connection, enablement, and calibration state; conne
 - `bool Connect(string)`
 - `bool SetLogFileName(string)`
 - `ReadEvents() -> stream Event`
-- `void Start()`
-- `void Stop()`
+- `void Activate()`
+- `void Deactivate()`
 - `void Calibrate()`
 - `void SetTension(Tension)`
 

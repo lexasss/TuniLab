@@ -5,8 +5,7 @@ using Microsoft.Extensions.Options;
 namespace GrpcClients;
 
 public sealed class TensionRClient :
-    Client<TensionR.Dispatcher.DispatcherClient, TensionR.Event>,
-    IStreammable
+    Client<TensionR.Dispatcher.DispatcherClient, TensionR.Event>
 {
     public event EventHandler<bool>? ConnectionChanged;
     public event EventHandler<bool>? CalibrationChanged;
@@ -16,7 +15,6 @@ public sealed class TensionRClient :
     public bool IsEnabled => _isEnabled;
 
     public bool IsConnected => _isConnected;
-    public bool IsLogging => _isLogging;
 
     public TensionRClient(IOptions<GrpcSettings> appSettings)
         : base(appSettings, (int)Common.Ports.TensionR)
@@ -36,7 +34,7 @@ public sealed class TensionRClient :
         if (!_isAvailable)
             return;
 
-        _ = _client.Start(new Empty());
+        _ = _client.Activate(new Empty());
     }
 
     public void Stop()
@@ -44,22 +42,7 @@ public sealed class TensionRClient :
         if (!_isAvailable)
             return;
 
-        _ = _client.Stop(new Empty());
-    }
-
-    public void UpdateLoggingSettings(string? filename = "belts.tsv")
-    {
-        if (!_isAvailable)
-            return;
-
-        var isLoggingEnabled = !string.IsNullOrEmpty(filename);
-
-        if (_isLogging != isLoggingEnabled)
-        {
-            _isLogging = _client.SetLogFileName(new Common.String(
-                filename ?? string.Empty
-            )).Value;
-        }
+        _ = _client.Deactivate(new Empty());
     }
 
     public void Connect(string port)
@@ -105,7 +88,6 @@ public sealed class TensionRClient :
             _isConnected = _client.IsConnected(new Empty()).Value;
             _isCalibrated = _client.IsCalibrated(new Empty()).Value;
             _isEnabled = _client.IsEnabled(new Empty()).Value;
-            _isLogging = _client.IsLogging(new Empty()).Value;
 
             _ = ReadEvents();
         }

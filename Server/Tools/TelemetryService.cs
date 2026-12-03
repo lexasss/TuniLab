@@ -1,4 +1,5 @@
-﻿using Google.Protobuf.WellKnownTypes;
+﻿using Google.Protobuf;
+using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Microsoft.Extensions.Logging;
 using System.Threading.Channels;
@@ -7,16 +8,42 @@ using Channel = System.Threading.Channels.Channel;
 namespace Server.Tools;
 
 internal class TelemetryService<T, U> : Service<U>
-    where T : Common.ILoggable
+    where T : class, Common.ILoggable, IDeepCloneable<T>
 {
     public bool IsSending { get; private set; } = false;
     public bool IsLogging => _fileLogger.IsLogging;
 
-    public TelemetryService(ILogger logger) : base(logger) { }
+    public TelemetryService(
+        ILogger logger,
+        XModalSource<T>[] xmodalSources,
+        bool useXModalDataTimer = false) : 
+        base(logger)
+    {
+        _xmodalSources = xmodalSources;
+        _useXModalDataTimer = useXModalDataTimer;
+
+        _timer.AutoReset = true;
+        _timer.Elapsed += (s, e) =>
+        {
+            if (_data != null)
+                foreach (var source in _xmodalSources)
+                    source.Publish(_data);
+        };
+    }
 
     public void Publish(T data)
     {
         _channel.Writer.TryWrite(data);
+
+        if (_useXModalDataTimer)
+        {
+            _data = data.Clone();
+        }
+        else if (IsSending)
+        {
+            foreach (var source in _xmodalSources)
+                source.Publish(data);
+        }
     }
 
     public void Start()
@@ -25,6 +52,9 @@ internal class TelemetryService<T, U> : Service<U>
         {
             _logger.LogInformation("Data streaming started");
             IsSending = true;
+
+            if (_useXModalDataTimer)
+                _timer.Start();
         }
     }
 
@@ -34,6 +64,9 @@ internal class TelemetryService<T, U> : Service<U>
         {
             _logger.LogInformation("Data streaming stopped");
             IsSending = false;
+
+            if (_useXModalDataTimer)
+                _timer.Stop();
         }
     }
 
@@ -77,6 +110,7 @@ internal class TelemetryService<T, U> : Service<U>
     public override void Dispose()
     {
         _fileLogger.Dispose();
+        _timer.Dispose();
 
         base.Dispose();
     }
@@ -85,6 +119,11 @@ internal class TelemetryService<T, U> : Service<U>
 
     readonly Channel<T> _channel = Channel.CreateUnbounded<T>();
     readonly FileLogger _fileLogger = new();
+    readonly XModalSource<T>[] _xmodalSources;
+    readonly System.Timers.Timer _timer = new(30);
+    readonly bool _useXModalDataTimer;
+
+    T? _data;
 
     bool _isReading = false;
 

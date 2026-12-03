@@ -11,9 +11,13 @@ internal class MyGazeService :
 {
     public bool IsAvailable() => _myGaze != null;
 
+    public XModalApi.ISource[] XModalSources { get; }
+
     public MyGazeService(ILoggerFactory loggerFactory) : base()
     {
         _logger = loggerFactory.CreateLogger("VIMG");
+
+        XModalSources = _xmodalSources;
 
         try
         {
@@ -21,7 +25,7 @@ internal class MyGazeService :
             _myGaze.Event += MyGaze_Event;
             _myGaze.Sample += MyGaze_Sample;
 
-            _baseService = new(_logger);
+            _baseService = new(_logger, _xmodalSources);
         }
         catch (Exception)
         {
@@ -118,6 +122,13 @@ internal class MyGazeService :
     }
 
     #region Internal
+
+    const string XMODAL_SOURCE_TYPE = "mygaze";
+
+    XModalSource<Proto.Sample>[] _xmodalSources = [
+        new(XMODAL_SOURCE_TYPE, "x", s => (float)s.EyeX),
+        new(XMODAL_SOURCE_TYPE, "y", s => (float)s.EyeY),
+    ];
 
     readonly ILogger _logger;
     readonly Tools.TelemetryService<Proto.Sample, Proto.Event>? _baseService;

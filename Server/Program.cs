@@ -11,6 +11,8 @@ namespace Server;
 
 class Program
 {
+    record GrpcService(IService Service, Grpc.Core.Server Server);
+
     static Microsoft.Extensions.Logging.ILogger? _logger;
 
     public async static Task Main()
@@ -60,9 +62,9 @@ class Program
         _logger = loggerFactory.CreateLogger("MAIN");
         _logger.LogInformation("Core version {version}, build time {bt}", Common.Constants.CORE_VERSION, Core.BuildInfo.BuildTime);
 
-        var creators = new Task<(IService, Grpc.Core.Server)?>[]
+        var creators = new Task<GrpcService?>[]
         {
-            Create<ServerService>(
+            CreateService<ServerService>(
                 serviceProvider,
                 "Server",
                 (int)Common.Ports.Server,
@@ -71,7 +73,7 @@ class Program
                     (GrpcServer.Dispatcher.DispatcherBase)service
                 )
             ),
-            Create<LeapMotion.LeapMotionService>(
+            CreateService<LeapMotion.LeapMotionService>(
                 serviceProvider,
                 "LeapMotion",
                 (int)Common.Ports.LeapMotion,
@@ -80,7 +82,7 @@ class Program
                     (global::LeapMotion.Dispatcher.DispatcherBase)service
                 )
             ),
-            Create<MyGaze.MyGazeService>(
+            CreateService<MyGaze.MyGazeService>(
                 serviceProvider,
                 "MyGaze",
                 (int)Common.Ports.MyGaze,
@@ -89,7 +91,7 @@ class Program
                     (Gaze.Dispatcher.DispatcherBase)service
                 )
             ),
-            Create<TobiiEyeX.TobiiEyeXService>(
+            CreateService<TobiiEyeX.TobiiEyeXService>(
                 serviceProvider,
                 "Tobii EyeX",
                 (int)Common.Ports.TobiiEyeX,
@@ -98,7 +100,7 @@ class Program
                     (Gaze.Dispatcher.DispatcherBase)service
                 )
             ),
-            Create<SmartEye.SmartEyeService>(
+            CreateService<SmartEye.SmartEyeService>(
                 serviceProvider,
                 "Smart Eye",
                 (int)Common.Ports.SmartEye,
@@ -107,7 +109,7 @@ class Program
                     (global::SmartEye.Dispatcher.DispatcherBase)service
                 )
             ),
-            Create<SoundPlayer.SoundPlayerService>(
+            CreateService<SoundPlayer.SoundPlayerService>(
                 serviceProvider,
                 "Sound Player",
                 (int)Common.Ports.SoundPlayer,
@@ -116,7 +118,7 @@ class Program
                     (global::SoundPlayer.Dispatcher.DispatcherBase)service
                 )
             ),
-            Create<Screen.ScreenService>(
+            CreateService<Screen.ScreenService>(
                 serviceProvider,
                 "Screen",
                 (int)Common.Ports.Screen,
@@ -125,7 +127,7 @@ class Program
                     (global::Screen.Dispatcher.DispatcherBase)service
                 )
             ),
-            Create<Pointing.PointingService>(
+            CreateService<Pointing.PointingService>(
                 serviceProvider,
                 "Pointing",
                 (int)Common.Ports.Pointing,
@@ -134,7 +136,7 @@ class Program
                     (global::Pointing.Dispatcher.DispatcherBase)service
                 )
             ),
-            Create<TensionR.TensionRService>(
+            CreateService<TensionR.TensionRService>(
                 serviceProvider,
                 "TensionR Belt",
                 (int)Common.Ports.TensionR,
@@ -143,7 +145,7 @@ class Program
                     (global::TensionR.Dispatcher.DispatcherBase)service
                 )
             ),
-            Create<StreamDeck.StreamDeckService>(
+            CreateService<StreamDeck.StreamDeckService>(
                 serviceProvider,
                 "Stream Deck",
                 (int)Common.Ports.StreamDeck,
@@ -152,7 +154,7 @@ class Program
                     (global::StreamDeck.Dispatcher.DispatcherBase)service
                 )
             ),
-            Create<Driving.DrivingService>(
+            CreateService<Driving.DrivingService>(
                 serviceProvider,
                 "Driving",
                 (int)Common.Ports.Driving,
@@ -161,7 +163,7 @@ class Program
                     (global::Driving.Dispatcher.DispatcherBase)service
                 )
             ),
-            Create<Camera.CameraService>(
+            CreateService<Camera.CameraService>(
                 serviceProvider,
                 "Camera",
                 (int)Common.Ports.Camera,
@@ -170,7 +172,7 @@ class Program
                     (global::Camera.Dispatcher.DispatcherBase)service
                 )
             ),
-            Create<Carla.CarlaService>(
+            CreateService<Carla.CarlaService>(
                 serviceProvider,
                 "Carla",
                 (int)Common.Ports.Carla,
@@ -189,13 +191,21 @@ class Program
         {
             if (creator.Result != null)
             {
-                services.Add(creator.Result.Value.Item1);
-                servers.Add(creator.Result.Value.Item2);
+                services.Add(creator.Result.Service);
+                servers.Add(creator.Result.Server);
             }
         }
 
+        var telemetryServices = services
+            .Where(s => s is ITelemetryService)
+            .Cast<ITelemetryService>();
+        var xmodalClient = InitializeXModalClient(telemetryServices);
+        await xmodalClient.ConnectAsync();
+
         Console.WriteLine("Press any key to stop the server...");
         Console.ReadKey(true);
+
+        await xmodalClient.DisconnectAsync();
 
         foreach (var service in services)
             service.Dispose();
@@ -205,7 +215,7 @@ class Program
         ));
     }
 
-    private static async Task<(IService, Grpc.Core.Server)?> Create<T>(
+    private static async Task<GrpcService?> CreateService<T>(
         IServiceProvider serviceProvider,
         string name,
         int port,
@@ -242,7 +252,7 @@ class Program
             _logger?.LogInformation("{name} server is listening on port {port}",
                 name, port);
 
-            return (service, server);
+            return new GrpcService(service, server);
         }
         else
         {
@@ -250,5 +260,40 @@ class Program
         }
 
         return null;
+    }
+
+    private static XModalApi.StaticClient InitializeXModalClient(
+        IEnumerable<ITelemetryService> telemetryServices)
+    {
+        var xsc = new XModalApi.StaticClient("TuniLab", "tunilab", "1.0");
+
+        xsc.Ready += (s, e) =>
+        {
+            _logger?.LogInformation("{xmclient} X-Modal client got ID = {deviceId}.", xsc.Label, xsc.DeviceId);
+
+            foreach (var ts in telemetryServices)
+            {
+                foreach (var source in ts.XModalSources)
+                {
+                    _logger?.LogInformation("{xmclient} X-Modal input node created: {deviceType}/{type}/{channel}",
+                        xsc.Label, xsc.DeviceType, source.Type, source.Channel);
+                    xsc.AttachSource(source);
+                }
+            }
+        };
+
+        xsc.Error += (s, e) =>
+        {
+            _logger?.LogError("{xmclient} X-Modal client error: {error}", xsc.Label, e);
+        };
+
+        xsc.Disconnected += (s, e) =>
+        {
+            _logger?.LogInformation("{xmclient} X-Modal client disconnected" + 
+                (e == XModalApi.DisconnectionReason.StoppedFromServer ? " by server": ""),
+                xsc.Label);
+        };
+
+        return xsc;
     }
 }

@@ -12,9 +12,13 @@ internal class PointingService :
 {
     public bool IsAvailable() => true;
 
+    public XModalApi.ISource[] XModalSources { get; }
+
     public PointingService(ILoggerFactory loggerFactory) : base()
     {
         _logger = loggerFactory.CreateLogger("PNTG");
+
+        XModalSources = _xmodalSources;
 
         try
         {
@@ -25,7 +29,7 @@ internal class PointingService :
             foreach (var device in Controller.ListDevices(DeviceType.Gamepad))
                 _logger.LogInformation("Found a gamepad {device}", device.ProductName);
 
-            _baseService = new(_logger);
+            _baseService = new(_logger, _xmodalSources);
         }
         catch (Exception)
         {
@@ -195,6 +199,31 @@ internal class PointingService :
     }
 
     #region Internal
+
+    const string XMODAL_SOURCE_TYPE = "pointing";
+
+    XModalSource<Proto.Data>[] _xmodalSources = [
+        new(XMODAL_SOURCE_TYPE, "x", s => (float)s.Point.X),
+        new(XMODAL_SOURCE_TYPE, "y", s => (float)s.Point.Y),
+        new(XMODAL_SOURCE_TYPE, "z", s => (float)s.Point.Z),
+        new(XMODAL_SOURCE_TYPE, "rx", s => (float)s.Rotation.X),
+        new(XMODAL_SOURCE_TYPE, "ry", s => (float)s.Rotation.Y),
+        new(XMODAL_SOURCE_TYPE, "rz", s => (float)s.Rotation.Z),
+        new(XMODAL_SOURCE_TYPE, "pov", s => s.PointOfViews.Count > 0 ? (float)s.PointOfViews[0].Degrees : 0),
+        new(XMODAL_SOURCE_TYPE, "slider", s => s.Sliders.Count > 0 ? (float)s.Sliders[0].Value : 0),
+        new(XMODAL_SOURCE_TYPE, "button_1", s => s.Buttons.Count > 0 && s.Buttons[0].IsPressed ? 1.0f : 0.0f),
+        new(XMODAL_SOURCE_TYPE, "button_2", s => s.Buttons.Count > 1 && s.Buttons[1].IsPressed ? 1.0f : 0.0f),
+        new(XMODAL_SOURCE_TYPE, "button_3", s => s.Buttons.Count > 2 && s.Buttons[2].IsPressed ? 1.0f : 0.0f),
+        new(XMODAL_SOURCE_TYPE, "button_4", s => s.Buttons.Count > 3 && s.Buttons[3].IsPressed ? 1.0f : 0.0f),
+        new(XMODAL_SOURCE_TYPE, "button_5", s => s.Buttons.Count > 4 && s.Buttons[4].IsPressed ? 1.0f : 0.0f),
+        new(XMODAL_SOURCE_TYPE, "button_6", s => s.Buttons.Count > 5 && s.Buttons[5].IsPressed ? 1.0f : 0.0f),
+        new(XMODAL_SOURCE_TYPE, "button_7", s => s.Buttons.Count > 6 && s.Buttons[6].IsPressed ? 1.0f : 0.0f),
+        new(XMODAL_SOURCE_TYPE, "button_8", s => s.Buttons.Count > 7 && s.Buttons[7].IsPressed ? 1.0f : 0.0f),
+        new(XMODAL_SOURCE_TYPE, "button_9", s => s.Buttons.Count > 8 && s.Buttons[8].IsPressed ? 1.0f : 0.0f),
+        new(XMODAL_SOURCE_TYPE, "button_10", s => s.Buttons.Count > 9 && s.Buttons[9].IsPressed ? 1.0f : 0.0f),
+        new(XMODAL_SOURCE_TYPE, "button_11", s => s.Buttons.Count > 10 && s.Buttons[10].IsPressed ? 1.0f : 0.0f),
+        new(XMODAL_SOURCE_TYPE, "button_12", s => s.Buttons.Count > 11 && s.Buttons[11].IsPressed ? 1.0f : 0.0f),
+    ];
 
     readonly ILogger _logger;
     readonly Tools.TelemetryService<Proto.Data, Proto.Event>? _baseService;

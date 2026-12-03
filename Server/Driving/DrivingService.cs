@@ -12,9 +12,13 @@ internal class DrivingService :
 {
     public bool IsAvailable() => true;
 
+    public XModalApi.ISource[] XModalSources { get; }
+
     public DrivingService(ILoggerFactory loggerFactory) : base()
     {
         _logger = loggerFactory.CreateLogger("DRIV");
+
+        XModalSources = _xmodalSources;
 
         try
         {
@@ -39,7 +43,7 @@ internal class DrivingService :
             _connectionStatus.ArePedalsConnected = _pedals != null;
             _connectionStatus.IsActivePedalsHubConnected = _activePedals != null;
 
-            _baseService = new(_logger);
+            _baseService = new(_logger, _xmodalSources);
 
             Task.Run(async () =>
             {
@@ -273,6 +277,13 @@ internal class DrivingService :
 
     const double ROTARY_BUTTON_STEP = 1.0 / 18;
     const double ROTARY_TILT_BUTTON_STEP = 1.0 / 30;
+    const string XMODAL_SOURCE_TYPE = "car";
+
+    XModalSource<Proto.Data>[] _xmodalSources = [
+        new(XMODAL_SOURCE_TYPE, "wheel_rotation", s => (float)s.WheelRotation),
+        new(XMODAL_SOURCE_TYPE, "rotary_button", s => (float)s.RotaryButton.RotationValue),
+        new(XMODAL_SOURCE_TYPE, "rotary_tilt_button", s => (float)s.RotaryTiltButton.RotationValue),
+    ];
 
     readonly ILogger _logger;
     readonly Tools.TelemetryService<Proto.Data, Proto.Event>? _baseService;

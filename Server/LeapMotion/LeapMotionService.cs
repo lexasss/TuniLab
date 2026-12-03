@@ -11,9 +11,13 @@ internal class LeapMotionService :
 {
     public bool IsAvailable() => _leap != null;
 
+    public XModalApi.ISource[] XModalSources { get; }
+
     public LeapMotionService(ILoggerFactory loggerFactory) : base()
     {
         _logger = loggerFactory.CreateLogger("LEAP");
+
+        XModalSources = _xmodalSources;
 
         try
         {
@@ -48,7 +52,7 @@ internal class LeapMotionService :
 
             _leap.Run();
 
-            _baseService = new(_logger);
+            _baseService = new(_logger, _xmodalSources);
 
             _logger.LogInformation("Running");
         }
@@ -173,6 +177,29 @@ internal class LeapMotionService :
     #region Internal
 
     record class Event(string Name, bool Value);
+
+    const string XMODAL_SOURCE_TYPE = "leap_motion";
+
+    XModalSource<Proto.Sample>[] _xmodalSources = [
+        new(XMODAL_SOURCE_TYPE, "palm_x", s => (float)s.Palm.X),
+        new(XMODAL_SOURCE_TYPE, "palm_y", s => (float)s.Palm.Y),
+        new(XMODAL_SOURCE_TYPE, "palm_z", s => (float)s.Palm.Z),
+        new(XMODAL_SOURCE_TYPE, "fingertip_1_x", s => s.Fingertips.Count > 0 ? (float)s.Fingertips[0].X : 0),
+        new(XMODAL_SOURCE_TYPE, "fingertip_1_y", s => s.Fingertips.Count > 0 ? (float)s.Fingertips[0].Y : 0),
+        new(XMODAL_SOURCE_TYPE, "fingertip_1_z", s => s.Fingertips.Count > 0 ? (float)s.Fingertips[0].Z : 0),
+        new(XMODAL_SOURCE_TYPE, "fingertip_2_x", s => s.Fingertips.Count > 1 ? (float)s.Fingertips[1].X : 0),
+        new(XMODAL_SOURCE_TYPE, "fingertip_2_y", s => s.Fingertips.Count > 1 ? (float)s.Fingertips[1].Y : 0),
+        new(XMODAL_SOURCE_TYPE, "fingertip_2_z", s => s.Fingertips.Count > 1 ? (float)s.Fingertips[1].Z : 0),
+        new(XMODAL_SOURCE_TYPE, "fingertip_3_x", s => s.Fingertips.Count > 2 ? (float)s.Fingertips[2].X : 0),
+        new(XMODAL_SOURCE_TYPE, "fingertip_3_y", s => s.Fingertips.Count > 2 ? (float)s.Fingertips[2].Y : 0),
+        new(XMODAL_SOURCE_TYPE, "fingertip_3_z", s => s.Fingertips.Count > 2 ? (float)s.Fingertips[2].Z : 0),
+        new(XMODAL_SOURCE_TYPE, "fingertip_4_x", s => s.Fingertips.Count > 3 ? (float)s.Fingertips[3].X : 0),
+        new(XMODAL_SOURCE_TYPE, "fingertip_4_y", s => s.Fingertips.Count > 3 ? (float)s.Fingertips[3].Y : 0),
+        new(XMODAL_SOURCE_TYPE, "fingertip_4_z", s => s.Fingertips.Count > 3 ? (float)s.Fingertips[3].Z : 0),
+        new(XMODAL_SOURCE_TYPE, "fingertip_5_x", s => s.Fingertips.Count > 4 ? (float)s.Fingertips[4].X : 0),
+        new(XMODAL_SOURCE_TYPE, "fingertip_5_y", s => s.Fingertips.Count > 4 ? (float)s.Fingertips[4].Y : 0),
+        new(XMODAL_SOURCE_TYPE, "fingertip_5_z", s => s.Fingertips.Count > 4 ? (float)s.Fingertips[4].Z : 0),
+    ];
 
     readonly ILogger _logger;
     readonly LeapM? _leap;

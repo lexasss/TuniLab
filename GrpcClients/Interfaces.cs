@@ -14,7 +14,7 @@ public interface IStreammable
     /// Sets or clear log file name
     /// </summary>
     /// <param name="filename">Log file name. Pass null or empty string to disable logging</param>
-    void UpdateLoggingSettings(string? filename);  // 
+    void UpdateLoggingSettings(string? filename);
 }
 
 public interface IClearable

@@ -19,3 +19,10 @@ The server is designed to work with a **single** client app at a time.
 However, it is not necessary to restart the server when a client app is restarted or replaced with another client app.
 
 Note that each service provides `bool IsAvailable()` method that does not tell whether corresponding device(s) is available but rather whether a client may use other methods and all required software is installed and all other required services are running.
+
+## X-Modal data streaming service
+
+The server creates a connection to [X-Modal data streaming service](https://codeberg.org/roberto-fusco/xmodal-system/) (if available) and publishes data to it using [XModalApi](../XModalAPI/README.md).
+The connection client is static, meaning that all channels must be declared in *X-Modal's* `designer/input_catalog.json`. 
+
+A custom version of X-Modal system adapted for this project is available [here](https://homepages.tuni.fi/oleg.spakov/shared/x-modal-system-for-tunilab.zip)

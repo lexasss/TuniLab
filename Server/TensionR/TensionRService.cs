@@ -8,7 +8,7 @@ namespace Server.TensionR;
 
 internal class TensionRService :
     Proto.Dispatcher.DispatcherBase,
-    ITelemetryService
+    IService
 {
     public bool IsAvailable() => true;
 
@@ -23,7 +23,6 @@ internal class TensionRService :
     {
         _belt?.Dispose();
         _baseService?.Dispose();
-        _fileLogger.Dispose();
 
         _belt = null;
 
@@ -56,13 +55,6 @@ internal class TensionRService :
         ServerCallContext context)
     {
         return Common.Awaitable.From(_isCalibrated);
-    }
-
-    public override Task<Common.Bool> IsLogging(
-        Empty request,
-        ServerCallContext context)
-    {
-        return Common.Awaitable.From(_fileLogger.IsLogging);
     }
 
     public override Task<Common.Bool> Connect(
@@ -100,17 +92,7 @@ internal class TensionRService :
         return Common.Awaitable.From(isConnected);
     }
 
-    public override Task<Common.Bool> SetLogFileName(
-        Common.String request,
-        ServerCallContext context)
-    {
-        return Tools.TelemetryHelper.SetLogFileName(
-            request.Value,
-            _fileLogger,
-            _logger);
-    }
-
-    public override Task<Empty> Start(
+    public override Task<Empty> Activate(
         Empty request,
         ServerCallContext context)
     {
@@ -128,7 +110,7 @@ internal class TensionRService :
         return Common.Awaitable.Empty;
     }
 
-    public override Task<Empty> Stop(
+    public override Task<Empty> Deactivate(
         Empty request,
         ServerCallContext context)
     {
@@ -209,7 +191,6 @@ internal class TensionRService :
 
     readonly ILogger _logger;
     readonly Tools.Service<Proto.Event> _baseService;
-    readonly Tools.FileLogger _fileLogger = new();
 
     API.Belt? _belt;
 
@@ -235,13 +216,13 @@ internal class TensionRService :
                 IsCalibrated = true
             });
         }
-
+        /*
         _fileLogger.Add("SND",
             e.State,
             e.Packets
              .SelectMany(p => p.ToBytes())
              .Select(b => $"{b:x2}")
-        );
+        );*/
     }
 
     private void Belt_DataReceived(object? sender, API.In.Packet e)
@@ -250,11 +231,11 @@ internal class TensionRService :
         {
             _logger.LogError("Error: {ex}", error.ToString());
         }
-
+        /*
         _fileLogger.Add("RCV",
             e.ToBytes()
              .Select(b => $"{b:x2}")
-        );
+        );*/
     }
 
     #endregion

@@ -11,13 +11,17 @@ internal class SmartEyeService :
 {
     public bool IsAvailable() => true;
 
+    public XModalApi.ISource[] XModalSources { get; }
+
     public SmartEyeService(ILoggerFactory loggerFactory) : base()
     {
         _logger = loggerFactory.CreateLogger("SEYE");
 
+        XModalSources = _xmodalSources;
+
         try
         {
-            _baseService = new(_logger);
+            _baseService = new(_logger, _xmodalSources);
         }
         catch (Exception ex)
         {
@@ -156,6 +160,14 @@ internal class SmartEyeService :
     }
 
     #region Internal
+
+    const string XMODAL_SOURCE_TYPE = "smarteye";
+
+    XModalSource<Common.Vector>[] _xmodalSources = [
+        new(XMODAL_SOURCE_TYPE, "x", s => (float)s.X),
+        new(XMODAL_SOURCE_TYPE, "y", s => (float)s.Y),
+        new(XMODAL_SOURCE_TYPE, "z", s => (float)s.Z),
+    ];
 
     readonly ILogger _logger;
     readonly Tools.TelemetryService<Common.Vector, Proto.Event>? _baseService;

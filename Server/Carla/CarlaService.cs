@@ -13,13 +13,17 @@ internal class CarlaService :
 {
     public bool IsAvailable() => true;
 
+    public XModalApi.ISource[] XModalSources { get; }
+
     public CarlaService(
         ILoggerFactory loggerFactory,
         CarlaSettings carlaSettings) : base()
     {
         _logger = loggerFactory.CreateLogger("CARL");
 
-        _baseService = new(_logger);
+        XModalSources = _xmodalSources;
+
+        _baseService = new(_logger, _xmodalSources);
         _isEmulating = carlaSettings.IsEmulating;
         _isVerbose = carlaSettings.IsVerbose;
 
@@ -154,6 +158,19 @@ internal class CarlaService :
     }
 
     #region Internal
+
+    const string XMODAL_SOURCE_TYPE = "carla";
+
+    XModalSource<Proto.Data>[] _xmodalSources = [
+        new(XMODAL_SOURCE_TYPE, "distance", s => (float)s.Values["total_distance"]),
+        new(XMODAL_SOURCE_TYPE, "speed", s => (float)s.Values["speed"]),
+        new(XMODAL_SOURCE_TYPE, "throttle", s => (float)s.Values["throttle_input"]),
+        new(XMODAL_SOURCE_TYPE, "steering", s => (float)s.Values["steering_input"]),
+        new(XMODAL_SOURCE_TYPE, "brake", s => (float)s.Values["brake_input"]),
+        new(XMODAL_SOURCE_TYPE, "gforce_lat", s => (float)s.Values["gforce_lateral"]),
+        new(XMODAL_SOURCE_TYPE, "gforce_lon", s => (float)s.Values["gforce_longitudinal"]),
+        new(XMODAL_SOURCE_TYPE, "engine_rate", s => (float)s.Values["engine_rate"]),
+    ];
 
     readonly ILogger _logger;
     readonly Tools.TelemetryService<Proto.Data, Proto.Event>? _baseService;

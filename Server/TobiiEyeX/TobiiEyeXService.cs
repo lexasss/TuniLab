@@ -12,9 +12,13 @@ internal class TobiiEyeXService :
 {
     public bool IsAvailable() => _isAvailable;
 
+    public XModalApi.ISource[] XModalSources { get; }
+
     public TobiiEyeXService(ILoggerFactory loggerFactory) : base()
     {
         _logger = loggerFactory.CreateLogger("EYEX");
+
+        XModalSources = _xmodalSources;
 
         try
         {
@@ -33,7 +37,7 @@ internal class TobiiEyeXService :
                 _isCalibrated = _eyeX.IsCalibrated;
                 _isTracking = _eyeX.IsTracking;
 
-                _baseService = new(_logger);
+                _baseService = new(_logger, _xmodalSources);
             }
             else
             {
@@ -165,6 +169,13 @@ internal class TobiiEyeXService :
         GetSystemMetrics(SystemMetric.SM_CXSCREEN);
     readonly static int SCREEN_HEIGHT =
         GetSystemMetrics(SystemMetric.SM_CYSCREEN);
+
+    const string XMODAL_SOURCE_TYPE = "eyex";
+
+    XModalSource<Proto.Sample>[] _xmodalSources = [
+        new(XMODAL_SOURCE_TYPE, "x", s => (float)s.EyeX),
+        new(XMODAL_SOURCE_TYPE, "y", s => (float)s.EyeY),
+    ];
 
     readonly ILogger _logger;
     readonly Tools.TelemetryService<Proto.Sample, Proto.Event>? _baseService;

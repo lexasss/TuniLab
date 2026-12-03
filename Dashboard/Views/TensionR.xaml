@@ -88,12 +88,6 @@
                     <Label Style="{StaticResource RowHeader}"
                            Content="Enabled"/>
                 </WrapPanel>
-                <WrapPanel IsEnabled="{Binding IsConnected}">
-                    <ToggleButton Style="{StaticResource Switch}"
-                                  IsChecked="{Binding IsLogging}"/>
-                    <Label Style="{StaticResource RowHeader}"
-                           Content="Log data"/>
-                </WrapPanel>
                 <Separator/>
                 <Button Content="{Binding CalibrateButtonText}"
                         Command="{Binding CalibrateCommand}">

@@ -251,17 +251,16 @@ internal class CameraService :
         var stream = _camera.GetMediaStreamProperties(
             DirectN.MF_CAPTURE_ENGINE_STREAM_CATEGORY.MF_CAPTURE_ENGINE_STREAM_CATEGORY_VIDEO_CAPTURE,
             _streamIndex);
-        if (stream == null)
-            throw new RpcException(
-                new Status(StatusCode.NotFound, "Camera or stream not yet selected."));
 
-        return Task.FromResult(new Proto.Stream()
-        {
-            Index = (int)stream.StreamIndex,
-            Width = (int)stream.Width,
-            Height = (int)stream.Height,
-            Fps = stream.Fps,
-        });
+        return stream == null
+            ? throw new RpcException(
+                new Status(StatusCode.NotFound, "Camera or stream not yet selected."))
+            : Task.FromResult(new Proto.Stream() {
+                Index = (int)stream.StreamIndex,
+                Width = (int)stream.Width,
+                Height = (int)stream.Height,
+                Fps = stream.Fps,
+            });
     }
 
     public override async Task<Common.Bool> Start(

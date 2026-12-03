@@ -1,0 +1,24 @@
+﻿namespace Server;
+
+internal class XModalSource<T>(string type, string name, Func<T, float> valueSelector) : XModalApi.ISource
+{
+    public string Type => type;
+    public string Channel => name;
+    public string Address { get; set; } = string.Empty;   // to be set by the X-Modal client when the channel is attached
+
+    public event EventHandler<float[]>? ValueChanged;
+
+    public void Publish(float value)
+    {
+        ValueChanged?.Invoke(this, [value]);
+    }
+
+    public void Publish(T sample)
+    {
+        var value = _valueSelector(sample);
+        ValueChanged?.Invoke(this, [value]);
+    }
+
+    readonly Func<T, float> _valueSelector = valueSelector;
+}
+

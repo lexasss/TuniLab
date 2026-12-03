@@ -1,5 +1,4 @@
 ﻿using SharpDX.DirectInput;
-using System.Xml.Linq;
 using Proto = global::Pointing;
 
 namespace Server.Pointing;
