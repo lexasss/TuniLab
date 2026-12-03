@@ -25,4 +25,5 @@
     <Platform Solution="Debug|x86" Project="x86" />
   </Project>
   <Project Path="Tools/Tools.csproj" Id="6933c35d-f667-4557-95d5-4a0fef31e7c5" />
+  <Project Path="XModalApi/XModalApi.csproj" Id="01773da7-887f-443d-8b87-75ba5919b959" />
 </Solution>
