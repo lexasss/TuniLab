@@ -206,7 +206,7 @@ class Program
             .Cast<ITelemetryService>();
 
         var xmodalSettings = serviceProvider.GetRequiredService<XModalSettings>();
-        XModalApi.XModalWsClient? xmodalClient = xmodalSettings.ClientMode switch { 
+        XModalApi.XModalWsClient xmodalClient = xmodalSettings.ClientMode switch { 
             XModalClientMode.Dynamic => InitializeXModalDynamicClient(telemetryServices),
             XModalClientMode.Static => InitializeXModalStaticClient(telemetryServices),
             _ => throw new Exception($"Unknown X-Modal client mode: {xmodalSettings.ClientMode}")

@@ -13,6 +13,8 @@ internal class TelemetryService<T, U> : Service<U>
     public bool IsSending { get; private set; } = false;
     public bool IsLogging => _fileLogger.IsLogging;
 
+    public T? LastData => _data;
+
     public TelemetryService(
         ILogger logger,
         XModalSource<T>[] xmodalSources,

@@ -18,6 +18,29 @@ internal class PointingService :
     {
         _logger = loggerFactory.CreateLogger("PNTG");
 
+        _xmodalSources = [
+            new(XMODAL_SOURCE_TYPE, "x", -1, 1, s => (float)s.Point.X),
+            new(XMODAL_SOURCE_TYPE, "y", -1, 1, s => (float)s.Point.Y),
+            new(XMODAL_SOURCE_TYPE, "z", -1, 1, s => (float)s.Point.Z),
+            new(XMODAL_SOURCE_TYPE, "rx", -1, 1, s => (float)s.Rotation.X),
+            new(XMODAL_SOURCE_TYPE, "ry", -1, 1, s => (float)s.Rotation.Y),
+            new(XMODAL_SOURCE_TYPE, "rz", -1, 1, s => (float)s.Rotation.Z),
+            new(XMODAL_SOURCE_TYPE, "pov", 0, 360, GetPovValue),
+            new(XMODAL_SOURCE_TYPE, "slider", 0, 1, s => s.Sliders.Count > 0 ? (float)s.Sliders[0].Value : 0),
+            new(XMODAL_SOURCE_TYPE, "button_1", 0, 1, GetButtonValue(0)),
+            new(XMODAL_SOURCE_TYPE, "button_2", 0, 1, GetButtonValue(1)),
+            new(XMODAL_SOURCE_TYPE, "button_3", 0, 1, GetButtonValue(2)),
+            new(XMODAL_SOURCE_TYPE, "button_4", 0, 1, GetButtonValue(3)),
+            new(XMODAL_SOURCE_TYPE, "button_5", 0, 1, GetButtonValue(4)),
+            new(XMODAL_SOURCE_TYPE, "button_6", 0, 1, GetButtonValue(5)),
+            new(XMODAL_SOURCE_TYPE, "button_7", 0, 1, GetButtonValue(6)),
+            new(XMODAL_SOURCE_TYPE, "button_8", 0, 1, GetButtonValue(7)),
+            new(XMODAL_SOURCE_TYPE, "button_9", 0, 1, GetButtonValue(8)),
+            new(XMODAL_SOURCE_TYPE, "button_10", 0, 1, GetButtonValue(9)),
+            new(XMODAL_SOURCE_TYPE, "button_11", 0, 1, GetButtonValue(10)),
+            new(XMODAL_SOURCE_TYPE, "button_12", 0, 1, GetButtonValue(11)),
+        ];
+
         XModalSources = _xmodalSources;
 
         try
@@ -202,33 +225,15 @@ internal class PointingService :
 
     const string XMODAL_SOURCE_TYPE = "pointing";
 
-    XModalSource<Proto.Data>[] _xmodalSources = [
-        new(XMODAL_SOURCE_TYPE, "x", 0, 1, s => (float)s.Point.X),
-        new(XMODAL_SOURCE_TYPE, "y", 0, 1, s => (float)s.Point.Y),
-        new(XMODAL_SOURCE_TYPE, "z", 0, 1, s => (float)s.Point.Z),
-        new(XMODAL_SOURCE_TYPE, "rx", 0, 1, s => (float)s.Rotation.X),
-        new(XMODAL_SOURCE_TYPE, "ry", 0, 1, s => (float)s.Rotation.Y),
-        new(XMODAL_SOURCE_TYPE, "rz", 0, 1, s => (float)s.Rotation.Z),
-        new(XMODAL_SOURCE_TYPE, "pov", 0, 360, s => s.PointOfViews.Count > 0 ? (float)s.PointOfViews[0].Degrees : 0),
-        new(XMODAL_SOURCE_TYPE, "slider", 0, 1, s => s.Sliders.Count > 0 ? (float)s.Sliders[0].Value : 0),
-        new(XMODAL_SOURCE_TYPE, "button_1", 0, 1, s => s.Buttons.Count > 0 && s.Buttons[0].IsPressed ? 1.0f : 0.0f),
-        new(XMODAL_SOURCE_TYPE, "button_2", 0, 1, s => s.Buttons.Count > 1 && s.Buttons[1].IsPressed ? 1.0f : 0.0f),
-        new(XMODAL_SOURCE_TYPE, "button_3", 0, 1, s => s.Buttons.Count > 2 && s.Buttons[2].IsPressed ? 1.0f : 0.0f),
-        new(XMODAL_SOURCE_TYPE, "button_4", 0, 1, s => s.Buttons.Count > 3 && s.Buttons[3].IsPressed ? 1.0f : 0.0f),
-        new(XMODAL_SOURCE_TYPE, "button_5", 0, 1, s => s.Buttons.Count > 4 && s.Buttons[4].IsPressed ? 1.0f : 0.0f),
-        new(XMODAL_SOURCE_TYPE, "button_6", 0, 1, s => s.Buttons.Count > 5 && s.Buttons[5].IsPressed ? 1.0f : 0.0f),
-        new(XMODAL_SOURCE_TYPE, "button_7", 0, 1, s => s.Buttons.Count > 6 && s.Buttons[6].IsPressed ? 1.0f : 0.0f),
-        new(XMODAL_SOURCE_TYPE, "button_8", 0, 1, s => s.Buttons.Count > 7 && s.Buttons[7].IsPressed ? 1.0f : 0.0f),
-        new(XMODAL_SOURCE_TYPE, "button_9", 0, 1, s => s.Buttons.Count > 8 && s.Buttons[8].IsPressed ? 1.0f : 0.0f),
-        new(XMODAL_SOURCE_TYPE, "button_10", 0, 1, s => s.Buttons.Count > 9 && s.Buttons[9].IsPressed ? 1.0f : 0.0f),
-        new(XMODAL_SOURCE_TYPE, "button_11", 0, 1, s => s.Buttons.Count > 10 && s.Buttons[10].IsPressed ? 1.0f : 0.0f),
-        new(XMODAL_SOURCE_TYPE, "button_12", 0, 1, s => s.Buttons.Count > 11 && s.Buttons[11].IsPressed ? 1.0f : 0.0f),
-    ];
+    XModalSource<Proto.Data>[] _xmodalSources;
 
     readonly ILogger _logger;
     readonly Tools.TelemetryService<Proto.Data, Proto.Event>? _baseService;
 
     Controller? _controller;
+
+    float _povValue = 0;
+    bool[] _isButtonPressed = new bool[12];
 
     private static DeviceType ToDirectInputType(Proto.DeviceType type) =>
         type switch
@@ -238,6 +243,25 @@ internal class PointingService :
             Proto.DeviceType.Gamepad => DeviceType.Gamepad,
             _ => throw new NotImplementedException()
         };
+
+    private float GetPovValue(Proto.Data data)
+    {
+        if (data.PointOfViews.Count > 0)
+            _povValue = data.PointOfViews[0].IsPressed ?
+                (float)data.PointOfViews[0].Degrees : 0;
+        return _povValue;
+    }
+
+    private Func<Proto.Data, float> GetButtonValue(int buttonId)
+    {
+        return s =>
+        {
+            var button = s.Buttons.FirstOrDefault(b => b.Id == buttonId);
+            if (button != null)
+                _isButtonPressed[buttonId] = button.IsPressed == true;
+            return _isButtonPressed[buttonId] ? 1.0f : 0.0f;
+        };
+    }
 
     // Event handlers
 
