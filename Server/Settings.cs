@@ -2,6 +2,7 @@
 
 internal class Settings
 {
+    public XModalSettings XModal { get; set; } = new();
     public CarlaSettings Carla { get; set; } = new();
     public ScreenSettings Screen { get; set; } = new([]);
 }
@@ -20,4 +21,15 @@ internal record KnowScreenSettings(
 );
 internal record class ScreenSettings(
     KnowScreenSettings[] KnownScreens
+);
+
+
+internal enum XModalClientMode
+{
+    Static,
+    Dynamic
+}
+
+internal record XModalSettings(
+    XModalClientMode ClientMode = XModalClientMode.Static
 );

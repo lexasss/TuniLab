@@ -162,14 +162,14 @@ internal class CarlaService :
     const string XMODAL_SOURCE_TYPE = "carla";
 
     XModalSource<Proto.Data>[] _xmodalSources = [
-        new(XMODAL_SOURCE_TYPE, "distance", s => (float)s.Values["total_distance"]),
-        new(XMODAL_SOURCE_TYPE, "speed", s => (float)s.Values["speed"]),
-        new(XMODAL_SOURCE_TYPE, "throttle", s => (float)s.Values["throttle_input"]),
-        new(XMODAL_SOURCE_TYPE, "steering", s => (float)s.Values["steering_input"]),
-        new(XMODAL_SOURCE_TYPE, "brake", s => (float)s.Values["brake_input"]),
-        new(XMODAL_SOURCE_TYPE, "gforce_lat", s => (float)s.Values["gforce_lateral"]),
-        new(XMODAL_SOURCE_TYPE, "gforce_lon", s => (float)s.Values["gforce_longitudinal"]),
-        new(XMODAL_SOURCE_TYPE, "engine_rate", s => (float)s.Values["engine_rate"]),
+        new(XMODAL_SOURCE_TYPE, "distance", 0, 10000, s => (float)s.Values["total_distance"]),
+        new(XMODAL_SOURCE_TYPE, "speed", 0, 200, s => (float)s.Values["speed"]),
+        new(XMODAL_SOURCE_TYPE, "steering", -360, 360, s => (float)s.Values["steering_input"]),
+        new(XMODAL_SOURCE_TYPE, "throttle", 0, 1, s => (float)s.Values["throttle_input"]),
+        new(XMODAL_SOURCE_TYPE, "brake", 0, 1, s => (float)s.Values["brake_input"]),
+        new(XMODAL_SOURCE_TYPE, "gforce_lat", -10, 10, s => (float)s.Values["gforce_lateral"]),
+        new(XMODAL_SOURCE_TYPE, "gforce_lon", -10, 10, s => (float)s.Values["gforce_longitudinal"]),
+        new(XMODAL_SOURCE_TYPE, "engine_rate", 0, 10000, s => (float)s.Values["engine_rate"]),
     ];
 
     readonly ILogger _logger;

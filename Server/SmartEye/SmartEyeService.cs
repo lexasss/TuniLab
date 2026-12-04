@@ -164,9 +164,9 @@ internal class SmartEyeService :
     const string XMODAL_SOURCE_TYPE = "smarteye";
 
     XModalSource<Common.Vector>[] _xmodalSources = [
-        new(XMODAL_SOURCE_TYPE, "x", s => (float)s.X),
-        new(XMODAL_SOURCE_TYPE, "y", s => (float)s.Y),
-        new(XMODAL_SOURCE_TYPE, "z", s => (float)s.Z),
+        new(XMODAL_SOURCE_TYPE, "x", 0, 1, s =>(float) s.X),
+        new(XMODAL_SOURCE_TYPE, "y", 0, 1, s =>(float) s.Y),
+        new(XMODAL_SOURCE_TYPE, "z", 0, 1, s => (float)s.Z),
     ];
 
     readonly ILogger _logger;

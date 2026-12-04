@@ -173,8 +173,8 @@ internal class TobiiEyeXService :
     const string XMODAL_SOURCE_TYPE = "eyex";
 
     XModalSource<Proto.Sample>[] _xmodalSources = [
-        new(XMODAL_SOURCE_TYPE, "x", s => (float)s.EyeX),
-        new(XMODAL_SOURCE_TYPE, "y", s => (float)s.EyeY),
+        new(XMODAL_SOURCE_TYPE, "x", -100, 2000, s => (float)s.EyeX),
+        new(XMODAL_SOURCE_TYPE, "y", -100, 1400, s => (float)s.EyeY),
     ];
 
     readonly ILogger _logger;

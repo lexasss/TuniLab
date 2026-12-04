@@ -12,7 +12,7 @@ public abstract class Live(
     public string? OscPrefix => _oscPrefix;
 
     // Register a parameter
-    public LiveParameter AddChannel(
+    public virtual LiveParameter AddChannel(
         string name,
         string? label = null,
         double displayMin = 0,
@@ -25,7 +25,7 @@ public abstract class Live(
         return p;
     }
 
-    public void AddChannel(LiveParameter param)
+    public virtual void AddChannel(LiveParameter param)
     {
         _params[param.Name] = param;
     }

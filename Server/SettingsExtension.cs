@@ -19,6 +19,7 @@ public static class SettingsExtensions
         services.AddSingleton(sp => sp.GetRequiredService<IOptions<Settings>>().Value);
 
         // Register settings for individual services
+        services.AddSingleton(sp => sp.GetRequiredService<Settings>().XModal);
         services.AddSingleton(sp => sp.GetRequiredService<Settings>().Carla);
         services.AddSingleton(sp => sp.GetRequiredService<Settings>().Screen);
 

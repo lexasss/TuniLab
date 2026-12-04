@@ -1,4 +1,7 @@
 {
+  "XModal": {
+    "ClientMode": "Dynamic"
+  },
   "Carla": {
     "Ip": "127.0.0.1",
     "Port": 20777,

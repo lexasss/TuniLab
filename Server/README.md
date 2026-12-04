@@ -25,4 +25,10 @@ Note that each service provides `bool IsAvailable()` method that does not tell w
 The server creates a connection to [X-Modal data streaming service](https://codeberg.org/roberto-fusco/xmodal-system/) (if available) and publishes data to it using [XModalApi](../XModalAPI/README.md).
 The connection client is static, meaning that all channels must be declared in *X-Modal's* `designer/input_catalog.json`. 
 
-A custom version of X-Modal system adapted for this project is available [here](https://homepages.tuni.fi/oleg.spakov/shared/x-modal-system-for-tunilab.zip)
+A custom version of X-Modal system adapted for this project is available [here](https://homepages.tuni.fi/oleg.spakov/shared/x-modal-system-for-tunilab.zip). 
+Unzip and launch `run.ps1`. The app designer is running on [localhost:8000](http://localhost:8000).
+X-Modal system requires Python 3.12 or higher.
+
+If the original X-Modal system is used, the static channels must be declared in `designer/input_catalog.json` files.
+TuniLab inputs can be copied into the input catalog from `tunilab_xmodal_inputs.json`
+

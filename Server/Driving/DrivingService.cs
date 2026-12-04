@@ -275,14 +275,16 @@ internal class DrivingService :
 
     #region Internal
 
-    const double ROTARY_BUTTON_STEP = 1.0 / 18;
-    const double ROTARY_TILT_BUTTON_STEP = 1.0 / 30;
+    const int ROTARY_BUTTON_STEP_COUNT = 18;
+    const double ROTARY_BUTTON_STEP = 1.0 / ROTARY_BUTTON_STEP_COUNT;
+    const int ROTARY_TILT_BUTTON_STEP_COUNT = 30;
+    const double ROTARY_TILT_BUTTON_STEP = 1.0 / ROTARY_TILT_BUTTON_STEP_COUNT;
     const string XMODAL_SOURCE_TYPE = "car";
 
     XModalSource<Proto.Data>[] _xmodalSources = [
-        new(XMODAL_SOURCE_TYPE, "wheel_rotation", s => (float)s.WheelRotation),
-        new(XMODAL_SOURCE_TYPE, "rotary_button", s => (float)s.RotaryButton.RotationValue),
-        new(XMODAL_SOURCE_TYPE, "rotary_tilt_button", s => (float)s.RotaryTiltButton.RotationValue),
+        new(XMODAL_SOURCE_TYPE, "wheel_rotation", 0, 360, s => (float)s.WheelRotation),
+        new(XMODAL_SOURCE_TYPE, "rotary_button", 0, ROTARY_BUTTON_STEP_COUNT, s => (float)s.RotaryButton.RotationValue),
+        new(XMODAL_SOURCE_TYPE, "rotary_tilt_button", 0, ROTARY_TILT_BUTTON_STEP_COUNT, s => (float)s.RotaryTiltButton.RotationValue),
     ];
 
     readonly ILogger _logger;

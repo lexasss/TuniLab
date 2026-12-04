@@ -5,7 +5,12 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Serilog;
+using System.Diagnostics.CodeAnalysis;
+using System.Threading.Channels;
 using ServiceDescriptor = Google.Protobuf.Reflection.ServiceDescriptor;
+
+[assembly: SuppressMessage("Performance", "CA1873:Avoid potentially expensive logging")]
+[assembly: SuppressMessage("Performance", "CA2254:Logging format should not vary")]
 
 namespace Server;
 
@@ -199,7 +204,14 @@ class Program
         var telemetryServices = services
             .Where(s => s is ITelemetryService)
             .Cast<ITelemetryService>();
-        var xmodalClient = InitializeXModalClient(telemetryServices);
+
+        var xmodalSettings = serviceProvider.GetRequiredService<XModalSettings>();
+        XModalApi.XModalWsClient? xmodalClient = xmodalSettings.ClientMode switch { 
+            XModalClientMode.Dynamic => InitializeXModalDynamicClient(telemetryServices),
+            XModalClientMode.Static => InitializeXModalStaticClient(telemetryServices),
+            _ => throw new Exception($"Unknown X-Modal client mode: {xmodalSettings.ClientMode}")
+        };  
+
         await xmodalClient.ConnectAsync();
 
         Console.WriteLine("Press any key to stop the server...");
@@ -262,7 +274,7 @@ class Program
         return null;
     }
 
-    private static XModalApi.StaticClient InitializeXModalClient(
+    private static XModalApi.StaticClient InitializeXModalStaticClient(
         IEnumerable<ITelemetryService> telemetryServices)
     {
         var xsc = new XModalApi.StaticClient("TuniLab", "tunilab", "1.0");
@@ -289,11 +301,55 @@ class Program
 
         xsc.Disconnected += (s, e) =>
         {
-            _logger?.LogInformation("{xmclient} X-Modal client disconnected" + 
+            _logger?.LogInformation("{xmclient} X-Modal client disconnected" +
                 (e == XModalApi.DisconnectionReason.StoppedFromServer ? " by server": ""),
                 xsc.Label);
         };
 
         return xsc;
+    }
+
+    private static XModalApi.LiveInput InitializeXModalDynamicClient(
+        IEnumerable<ITelemetryService> telemetryServices)
+    {
+        var xdc = new XModalApi.LiveInput("TuniLabLive", "tunilablive", "1.0");
+
+        foreach (var ts in telemetryServices)
+        {
+            foreach (var source in ts.XModalSources)
+            {
+                _logger?.LogInformation("{xmclient} X-Modal input node created: {deviceType}/{type}/{channel}",
+                    xdc.Label, xdc.DeviceType, source.Type, source.Channel);
+                var liveParameter = new XModalApi.LiveParameter(
+                    $"{source.Type}_{source.Channel}",
+                    $"{source.Type} {source.Channel}",
+                    source.Min, source.Max);
+                source.ValueChanged += (s, e) =>
+                {
+                    liveParameter.Set(e[0]);
+                };
+                xdc.AddChannel(liveParameter);
+            }
+        }
+
+        xdc.Ready += (s, e) =>
+        {
+            _logger?.LogInformation("{xmclient} X-Modal client got ID = {deviceId}.", xdc.Label, xdc.DeviceId);
+            _logger?.LogInformation("{xmclient} X-Modal client OSC prefix = {prefix}", xdc.Label, xdc.OscPrefix);
+        };
+
+        xdc.Error += (s, e) =>
+        {
+            _logger?.LogError("{xmclient} X-Modal client error: {error}", xdc.Label, e);
+        };
+
+        xdc.Disconnected += (s, e) =>
+        {
+            _logger?.LogInformation("{xmclient} X-Modal client disconnected" +
+                (e == XModalApi.DisconnectionReason.StoppedFromServer ? " by server" : ""),
+                xdc.Label);
+        };
+
+        return xdc;
     }
 }
