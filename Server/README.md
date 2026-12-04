@@ -45,6 +45,8 @@ All these services implement the following gRPC methods:
 - [Joysticks and gamepads](Pointing/README.md)
 - [CARLA simulator](Carla/README.md)
 
+All these services implement the following gRPC methods:
+
 - `void Start()`: starts data streaming from the device or simulator to the client app.
 - `void Stop()`: stops data streaming.
 - `bool SetLogFileName(string)`: sets the name of the log file for the service. All logs are stored in the server's `data` folder.
@@ -52,18 +54,20 @@ All these services implement the following gRPC methods:
 ## X-Modal data streaming service
 
 The server creates a connection to [X-Modal data streaming service](https://codeberg.org/roberto-fusco/xmodal-system/) (if available) and publishes data to it using [XModalApi](../XModalAPI/README.md).
-The connection client is static, meaning that all channels must be declared in *X-Modal's* `designer/input_catalog.json`. 
+The connection client can be either static (`XModalApi.StaticClient`) meaning that all channels must be declared in *X-Modal's* `designer/input_catalog.json`,
+or dynamic (`XModalApi.LiveInput`) meaning that channels are created on-the-fly when the server starts and are removed when the server stops.
+Static channels can be found in X-Modal system designer's **Input catalog** page as "Tuni-Lab".
+Dynamic channels appear in the same page as "X-Modal Inputs".
 
 A custom version of X-Modal system adapted for this project is available [here](https://homepages.tuni.fi/oleg.spakov/shared/x-modal-system-for-tunilab.zip). 
-Unzip and launch `run.ps1`. The app designer is running on [localhost:8000](http://localhost:8000).
-X-Modal system requires Python 3.12 or higher.
+It requires Python 3.12 or higher. Unzip and launch `run.ps1`, then open the X-Modal system designer web-page on [localhost:8000](http://localhost:8000).
 
-If the original X-Modal system is used, the static channels must be declared in `designer/input_catalog.json` files.
+If the original X-Modal system is used, the static input channels must be declared in `designer/input_catalog.json`.
 TuniLab inputs can be copied into the input catalog from `tunilab_xmodal_inputs.json`
 
 ## Usage
 
-To support fast developemnt of TuniLab Server clients in C#, all service cliets were implmented in [GrpcClients](../GrpcClients/README.md) library.
+To support fast developemnt of TuniLab Server clients in C#, clients for most of the services were implmented in the [GrpcClients](../GrpcClients/README.md) library.
 [Dashboard](../Dashboard/README.md) project demostrates how to use TuniLab Server and the gRPC clients in a WPF application (see the corresponding view-models). 
 Another example can be found in [Demos/AllLabDevices](../Demos/AllLabDevices/README.md) project that demonstrates 
 the usage of all devices present in the Tampere University Driving laboratory.
