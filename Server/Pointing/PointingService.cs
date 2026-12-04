@@ -232,7 +232,7 @@ internal class PointingService :
 
     Controller? _controller;
 
-    float _povValue = 0;
+    float _povValue = -1f;
     bool[] _isButtonPressed = new bool[12];
 
     private static DeviceType ToDirectInputType(Proto.DeviceType type) =>
@@ -248,17 +248,17 @@ internal class PointingService :
     {
         if (data.PointOfViews.Count > 0)
             _povValue = data.PointOfViews[0].IsPressed ?
-                (float)data.PointOfViews[0].Degrees : 0;
+                (float)data.PointOfViews[0].Degrees : -1;
         return _povValue;
     }
 
     private Func<Proto.Data, float> GetButtonValue(int buttonId)
     {
-        return s =>
+        return (Proto.Data data) =>
         {
-            var button = s.Buttons.FirstOrDefault(b => b.Id == buttonId);
+            var button = data.Buttons.FirstOrDefault(b => b.Id == buttonId);
             if (button != null)
-                _isButtonPressed[buttonId] = button.IsPressed == true;
+                _isButtonPressed[buttonId] = button.IsPressed;
             return _isButtonPressed[buttonId] ? 1.0f : 0.0f;
         };
     }

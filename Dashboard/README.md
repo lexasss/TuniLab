@@ -1,3 +1,3 @@
 # TuniLab Dashboard
 
-An example of a gRPC client for the TuniLab system.
+An example of a gRPC clients for the TuniLab services.

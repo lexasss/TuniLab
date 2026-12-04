@@ -1,6 +1,7 @@
 # TuniLab gRPC clients
 
-The library implements gRPC clients for TuniLab services. The following clients are available:
+The library implements gRPC clients for TuniLab services.
+The following clients are available:
 
 - [Camera](../Server/Camera/README.md)
 - [CARLA](../Server/Carla/README.md)

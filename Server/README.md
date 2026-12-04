@@ -1,24 +1,53 @@
 # TuniLab Server
 
-The tool initiates the following [gRPC services](../Core/README.md):
+TuniLab Server is a gRPC and WebSocket server that provides access to various devices and simulators found in the Tampere University Driving laboratory.
+It is designed to run on Windows 10 or higher.
 
-- [Web-cameras](Camera/README.md)
-- [CARLA simulator](Carla/README.md)
-- [Simucube steering wheel and active pedals + MECA (passive) pedals](Driving/README.md)
-- [Leap Motion hand tracker](LeapMotion/README.md)
-- [MyGaze eye tracker](MyGaze/README.md)
-- [Joysticks and gamepads](Pointing/README.md)
-- [Screens](Screen/README.md)
-- [SmartEye eye tracker](SmartEye/README.md)
-- [Sound devices](SoundPlayer/README.md)
-- [Stream Deck devices](StreamDeck/README.md)
-- [TensionR belts](TensionR/README.md)
-- [Tobii EyeX eye tracker](TobiiEyeX/README.md)
-
-The server is designed to work with a **single** client app at a time.
+The server is designed to serve for a **single** client app at a time.
 However, it is not necessary to restart the server when a client app is restarted or replaced with another client app.
 
-Note that each service provides `bool IsAvailable()` method that does not tell whether corresponding device(s) is available but rather whether a client may use other methods and all required software is installed and all other required services are running.
+TuniLab Server must be launched before launching any client app that uses it. 
+To avoid hanging server instances, the client app must be closed before shutting down the server.
+
+## gRPC services
+
+The tool initiates the several [gRPC services](../Core/README.md) of three categories listed below.
+
+Each service provides `bool IsAvailable()` method that indicates whether a client may use other methods, 
+all required software is installed and all other required services are running. This method
+does not tell whether corresponding device(s) is available.
+
+All services also open an event stream.
+
+### Device-controlling services
+
+- [Web-cameras](Camera/README.md)
+- [TensionR belts](TensionR/README.md)
+
+### Device-controlling services with ability to upload files
+
+- [Screens](Screen/README.md)
+- [Sound player](SoundPlayer/README.md)
+- [Stream Deck device](StreamDeck/README.md)
+
+All these services implement the following gRPC methods:
+
+- `Common.UploadResult UploadFile(Common.UploadRequest)`: uploads a file to the server. The file is stored in a separate folder for each service.
+- `string[] GetFileList()`: returns a list of files available for the service.
+
+### Data-producing services
+
+- [MyGaze eye tracker](MyGaze/README.md)
+- [Tobii EyeX eye tracker](TobiiEyeX/README.md)
+- [SmartEye eye tracker](SmartEye/README.md)
+- [Simucube steering wheel and active pedals + MECA (passive) pedals](Driving/README.md)
+- [Leap Motion hand tracker](LeapMotion/README.md)
+- [Joysticks and gamepads](Pointing/README.md)
+- [CARLA simulator](Carla/README.md)
+
+- `void Start()`: starts data streaming from the device or simulator to the client app.
+- `void Stop()`: stops data streaming.
+- `bool SetLogFileName(string)`: sets the name of the log file for the service. All logs are stored in the server's `data` folder.
 
 ## X-Modal data streaming service
 
@@ -32,3 +61,9 @@ X-Modal system requires Python 3.12 or higher.
 If the original X-Modal system is used, the static channels must be declared in `designer/input_catalog.json` files.
 TuniLab inputs can be copied into the input catalog from `tunilab_xmodal_inputs.json`
 
+## Usage
+
+To support fast developemnt of TuniLab Server clients in C#, all service cliets were implmented in [GrpcClients](../GrpcClients/README.md) library.
+[Dashboard](../Dashboard/README.md) project demostrates how to use TuniLab Server and the gRPC clients in a WPF application (see the corresponding view-models). 
+Another example can be found in [Demos/AllLabDevices](../Demos/AllLabDevices/README.md) project that demonstrates 
+the usage of all devices present in the Tampere University Driving laboratory.
