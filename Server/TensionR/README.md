@@ -1,10 +1,11 @@
 # TensionR service
 
-This service is defined in `root/Core/protos/tensionr.proto` and controls a TensionR belt device.
+This service is defined in [tensionr.proto](../../Core/protos/tensionr.proto) and controls a TensionR belt device.
 
 ## What it does
 
-The service checks logging, connection, enablement, and calibration state; connects to a specified COM port; logs communication data; starts or stops device communication; calibrates the device; and sets belt tension on one or both sides.
+The service checks logging, connection, enablement, and calibration state; connects to a specified COM port; logs communication data; 
+starts or stops device communication; calibrates the device; and sets belt tension on one or both sides.
 
 ## gRPC functions
 
@@ -13,13 +14,13 @@ The service checks logging, connection, enablement, and calibration state; conne
 - `bool IsConnected()`
 - `bool IsEnabled()`
 - `bool IsCalibrated()`
-- `bool Connect(string)`
+- `bool Connect(string)`: connectes to a specified COM port
 - `bool SetLogFileName(string)`
-- `ReadEvents() -> stream Event`
 - `void Activate()`
 - `void Deactivate()`
 - `void Calibrate()`
 - `void SetTension(Tension)`
+- `stream Event ReadEvents()`
 
 ## Main message types
 

@@ -1,6 +1,6 @@
 # Carla service
 
-This service is defined in `root/Core/protos/carla.proto` and exposes Carla simulator telemetry and event streaming.
+This service is defined in [carla.proto](../../Core/protos/carla.proto) and exposes Carla simulator telemetry and event streaming.
 
 ## What it does
 
@@ -10,15 +10,15 @@ The service checks whether the Carla integration is available, whether telemetry
 
 - `bool IsAvailable()`
 - `bool IsStreamingData()`
-- `bool IsLogging() -> Common.Bool`
+- `bool IsLogging()`
 - `bool SetLogFileName(string)`
 - `string[] GetTelemetryFields()`
 - `bool SetStreamFields(strings[])`
 - `string[] GetStreamFields()`
-- `stream Data ReadData()`
-- `stream EventReadEvents()`
 - `void Start()`
 - `void Stop()`
+- `stream Data ReadData()`
+- `stream Event ReadEvents()`
 
 ## Main message types
 

@@ -1,10 +1,11 @@
 # SmartEye service
 
-This service is defined in `root/Core/protos/se.proto` and provides integration with SmartEye tracking hardware.
+This service is defined in [se.proto](../../Core/protos/se.proto) and provides integration with SmartEye tracking hardware.
 
 ## What it does
 
-The service checks availability and connection state, configures the tracker using an IP and port, logs data, reads gaze data as vectors, and emits connection and intersection events.
+The service checks availability and connection state, configures the tracker using an IP and port, logs data, 
+reads gaze data as vectors, and emits connection and intersection events.
 
 ## gRPC functions
 
@@ -12,12 +13,12 @@ The service checks availability and connection state, configures the tracker usi
 - `bool IsStreamingData()`
 - `bool IsLogging()`
 - `bool IsConnected()`
+- `bool Connect(Configuration)`
 - `bool SetLogFileName(string)`
-- `bool Configure(Configuration)`
-- `stream Common.Vector ReadData()`
-- `stream Event ReadEvents()`
 - `void Start()`
 - `void Stop()`
+- `stream Vector ReadData()`
+- `stream Event ReadEvents()`
 
 ## Main message types
 

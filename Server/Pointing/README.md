@@ -1,10 +1,11 @@
 # Pointing device service
 
-This service is defined in `root/Core/protos/pointing.proto` and provides access to pointing devices such as mice, joysticks, and gamepads.
+This service is defined in [pointing.proto](../../Core/protos/pointing.proto) and provides access to pointing devices such as mice, joysticks, and gamepads.
 
 ## What it does
 
-The service lists available devices of a given type, selects the monitored device, logs and streams pointing data, and emits device-connected events. It can also surface button, slider, and point-of-view input values from the current device.
+The service lists available devices of a given type, selects the monitored device, logs and streams pointing data, and emits device-connected events. 
+It can also surface button, slider, and point-of-view input values from the current device.
 
 ## gRPC functions
 
@@ -15,10 +16,10 @@ The service lists available devices of a given type, selects the monitored devic
 - `bool SetDevice(Device)`
 - `Device GetCurrentDevice()`
 - `bool SetLogFileName(string)`
-- `stream Data ReadData()`
-- `stream Event ReadEvents()`
 - `void Start()`
 - `void Stop()`
+- `stream Data ReadData()`
+- `stream Event ReadEvents()`
 
 ## Main message types
 

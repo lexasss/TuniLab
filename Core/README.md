@@ -1,14 +1,14 @@
 # TuniLab Core
 
-Keeps Protobuf definitions for the gRPC services.
-Implements the most common functionality used on both sides, the server and clients.
+The library stores Protobuf definitions for the gRPC services.
+It implements the most common functionality used on both sides, the server and clients.
 
 The server is implemented in the [Server](../Server/README.md) library.
-Clients are implemented in the [GrpcClients](../GrpcClients/README.md) library.
+gRPC clients are implemented in the [GrpcClients](../GrpcClients/README.md) library.
 
 ## Protobuf services
 
-The service definitions in the `protos` folder cover device and system integrations used across the project.
+The service definitions in the [protos](protos/) folder cover the interaction devices used in TAUCHI's Driving and other laboratories.
 
 - `camera.proto` — Camera service for checking camera availability, stream readiness, recording state, setting or getting camera and video stream configuration, reading events, and starting or stopping video recording.
 - `carla.proto` — Carla simulation service for checking availability, streaming telemetry, logging, setting telemetry fields, reading data and events, and starting or stopping the data stream.

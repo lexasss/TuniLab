@@ -42,7 +42,7 @@ public partial class App : Application
         ConfigurationManager config)
     {
         config.AddJsonFile(
-            "appSettings.json",
+            "settings.json",
             optional: false,
             reloadOnChange: false);
 

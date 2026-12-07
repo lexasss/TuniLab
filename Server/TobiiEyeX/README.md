@@ -1,10 +1,11 @@
 # Tobii EyeX service
 
-This service is represented by the gaze tracking definition in `root/Core/protos/gaze.proto` and provides eye-tracking functionality for Tobii EyeX hardware.
+This service is represented by the gaze tracking definition in [gaze.proto](../../Core/protos/gaze.proto) and provides eye-tracking functionality for Tobii EyeX hardware.
 
 ## What it does
 
-The service reports whether the tracker is available, connected, calibrating, calibrated, or tracking. It supports gaze-data logging, reads gaze samples, and exposes status events for the live eye-tracking workflow.
+The service reports whether the tracker is available, connected, calibrating, calibrated, or tracking. 
+It supports gaze-data logging, reads gaze samples, and exposes status events for the live eye-tracking workflow.
 
 ## gRPC functions
 
@@ -15,11 +16,11 @@ The service reports whether the tracker is available, connected, calibrating, ca
 - `bool IsCalibrating()`
 - `bool IsCalibrated()`
 - `bool IsTracking()`
-- `bool SetLogFileName(Common.String)`
-- `stream Sample ReadData()`
-- `stream Event ReadEvents()`
+- `bool SetLogFileName(string)`
 - `void Start()`
 - `void Stop()`
+- `stream Sample ReadData()`
+- `stream Event ReadEvents()`
 
 ## Main message types
 

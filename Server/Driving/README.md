@@ -1,10 +1,11 @@
 # Driving service
 
-This service is defined in `root/Core/protos/driving.proto` and exposes steering wheel and pedal-related driving telemetry and haptics.
+This service is defined in [driving.proto](../../Core/protos/driving.proto) and exposes steering wheel and pedal-related driving telemetry and haptics.
 
 ## What it does
 
-The service reports whether the Simucube base, wheel, and pedals are connected; exposes available periodic pedal effects; sets or plays pedal effects; logs and streams driving data; and reports driving events such as connection or completed effect notifications.
+The service reports whether the Simucube base, wheel, and pedals are connected; exposes available periodic pedal effects; sets or plays pedal effects;
+logs and streams driving data; and reports driving events such as connection or completed effect notifications.
 
 ## gRPC functions
 
@@ -17,10 +18,10 @@ The service reports whether the Simucube base, wheel, and pedals are connected; 
 - `bool PlayPedalEffect(PedalEffect)`
 - `void StopPedalEffect(StopEffect)`
 - `bool SetLogFileName(string)`
-- `stream Data ReadData()`
-- `stream Event ReadEvents()`
 - `void Start()`
 - `void Stop()`
+- `stream Data ReadData()`
+- `stream Event ReadEvents()`
 
 ## Main message types
 
