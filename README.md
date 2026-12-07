@@ -28,5 +28,7 @@ The software can
 
 - [Core](./Core/README.md): Definitions of gRPC services
 - [Server](./Server/README.md): gRPC server
-- [Dashboard](./Dashboard/README.md): An example of gRPC client
-- [Demo/AllLabDevices](./Demo/AllLabDevices/README.md): Demo app that involves all devices in the Driving lab
+- [gRPC Clients](./GrpcClients/README.md): clients of gRPC services ready to be used in custom apps
+- [Dashboard](./Dashboard/README.md): An example of an application that uses gRPC clients. Also serves for testing functionality of each service
+- Demo:
+	- [All-Lab-Devices](./Demo/AllLabDevices/README.md): Demo app that involves all devices available in the Driving lab

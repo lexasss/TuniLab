@@ -1,7 +1,11 @@
 # TuniLab Demo "All-lab-Devices"
 
-Developed to demonstrate the capabilities of TuniLab software in a single application, this demo app involves all devices in the Driving lab in Tampere University.
+Developed to demonstrate the capabilities of TuniLab software in a single application, this demo app involves all devices in the TAUCHI's Driving lab.
 The demo app can be used to test the integration of all devices and their functionalities.
+
+After compiling the project, copy all files from the following project's assets folders into the corresponding Server's folders:
+- [Images](Assets/Images/): to the `media` folder,
+- [Sounds](Assets/Sounds/): to the `sounds` folder,
 
 Run **TuniLab Server** first, then run the demo app.
 

@@ -168,7 +168,7 @@ internal class RollingSirene : IController
         _streamDeck.SetKey(new StreamDeck.Key()
         {
             Id = 0,
-            FileNameOrColor = "64,160,255"
+            FileNameOrColor = "wall-circle.png"
         });
 
         // red button for cabin double-Z sound from a file
@@ -226,7 +226,7 @@ internal class RollingSirene : IController
         });
     }
 
-    private float[] Reroute(int[] channels, float[] gains)
+    private static float[] Reroute(int[] channels, float[] gains)
     {
         if (channels.Length != gains.Length ||              // must be of the same length
             channels.Any(i => i < 0 || i >= gains.Length))  // channel indexes do not exceed the number of channels/gains

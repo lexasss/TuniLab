@@ -11,7 +11,7 @@ To avoid hanging server instances, the client app must be closed before shutting
 
 ## gRPC services
 
-The tool initiates the several [gRPC services](../Core/README.md) of three categories listed below.
+The tool initiates the several [gRPC services](../Core/) of three categories listed below.
 
 Each service provides `bool IsAvailable()` method that indicates whether a client may use other methods, 
 all required software is installed and all other required services are running. This method
@@ -21,35 +21,35 @@ All services also open an event stream.
 
 ### Device-controlling services
 
-- [Web-cameras](Camera/README.md)
-- [TensionR belts](TensionR/README.md)
+- [Web-cameras](Camera/)
+- [TensionR belts](TensionR/)
 
 ### Device-controlling services with ability to upload files
 
-- [Screens](Screen/README.md)
-- [Sound player](SoundPlayer/README.md)
-- [Stream Deck device](StreamDeck/README.md)
+- [Screens](Screen/)
+- [Sound player](SoundPlayer/)
+- [Stream Deck device](StreamDeck/)
 
 All these services implement the following gRPC methods:
 
-- `Common.UploadResult UploadFile(Common.UploadRequest)`: uploads a file to the server. The file is stored in a separate folder for each service.
+- `UploadResult UploadFile(UploadRequest)`: uploads a file to the server. The file is stored in a separate folder for each service.
 - `string[] GetFileList()`: returns a list of files available for the service.
 
 ### Data-producing services
 
-- [MyGaze eye tracker](MyGaze/README.md)
-- [Tobii EyeX eye tracker](TobiiEyeX/README.md)
-- [SmartEye eye tracker](SmartEye/README.md)
-- [Simucube steering wheel and active pedals + MECA (passive) pedals](Driving/README.md)
-- [Leap Motion hand tracker](LeapMotion/README.md)
-- [Joysticks and gamepads](Pointing/README.md)
-- [CARLA simulator](Carla/README.md)
+- [MyGaze eye tracker](MyGaze/)
+- [Tobii EyeX eye tracker](TobiiEyeX/)
+- [SmartEye eye tracker](SmartEye/)
+- [Simucube steering wheel and active pedals + MECA (passive) pedals](Driving/)
+- [Leap Motion hand tracker](LeapMotion/)
+- [Joysticks and gamepads](Pointing/)
+- [CARLA simulator](Carla/)
 
 All these services implement the following gRPC methods:
 
+- `bool SetLogFileName(string)`: sets the name of the log file for the service. All logs are stored in the server's `data` folder.
 - `void Start()`: starts data streaming from the device or simulator to the client app.
 - `void Stop()`: stops data streaming.
-- `bool SetLogFileName(string)`: sets the name of the log file for the service. All logs are stored in the server's `data` folder.
 
 ## X-Modal data streaming service
 
@@ -67,7 +67,7 @@ TuniLab inputs can be copied into the input catalog from `tunilab_xmodal_inputs.
 
 ## Usage
 
-To support fast developemnt of TuniLab Server clients in C#, clients for most of the services were implmented in the [GrpcClients](../GrpcClients/README.md) library.
+To support fast developemnt of TuniLab Server clients in C#, clients for most of the services were implmented in the [GrpcClients](../GrpcClients/) library.
 [Dashboard](../Dashboard/README.md) project demostrates how to use TuniLab Server and the gRPC clients in a WPF application (see the corresponding view-models). 
-Another example can be found in [Demos/AllLabDevices](../Demos/AllLabDevices/README.md) project that demonstrates 
+Another example can be found in [Demos / AllLabDevices](../Demos/AllLabDevices/) project that demonstrates 
 the usage of all devices present in the Tampere University Driving laboratory.
