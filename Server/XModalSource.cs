@@ -1,6 +1,12 @@
 ﻿namespace Server;
 
-internal class XModalSource<T>(string type, string name, float min, float max, Func<T, float> valueSelector) : XModalApi.ISource
+internal class XModalSource<T>(
+    string type,
+    string name,
+    float min,
+    float max,
+    Func<T, float?> valueSelector)
+    : XModalApi.ISource
 {
     public string Type => type;
     public string Channel => name;
@@ -18,9 +24,10 @@ internal class XModalSource<T>(string type, string name, float min, float max, F
     public void Publish(T sample)
     {
         var value = _valueSelector(sample);
-        ValueChanged?.Invoke(this, [value]);
+        if (value != null)
+            ValueChanged?.Invoke(this, [(float)value]);
     }
 
-    readonly Func<T, float> _valueSelector = valueSelector;
+    readonly Func<T, float?> _valueSelector = valueSelector;
 }
 

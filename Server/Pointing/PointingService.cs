@@ -244,7 +244,7 @@ internal class PointingService :
             _ => throw new NotImplementedException()
         };
 
-    private float GetPovValue(Proto.Data data)
+    private float? GetPovValue(Proto.Data data)
     {
         if (data.PointOfViews.Count > 0)
             _povValue = data.PointOfViews[0].IsPressed ?
@@ -252,7 +252,7 @@ internal class PointingService :
         return _povValue;
     }
 
-    private Func<Proto.Data, float> GetButtonValue(int buttonId)
+    private Func<Proto.Data, float?> GetButtonValue(int buttonId)
     {
         return (Proto.Data data) =>
         {
