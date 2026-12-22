@@ -29,6 +29,7 @@
     <Protobuf Include="protos\driving.proto" Link="protos\driving.proto" />
     <Protobuf Include="protos\camera.proto" Link="protos\camera.proto" />
     <Protobuf Include="protos\carla.proto" Link="protos\carla.proto" />
+    <Protobuf Include="protos\carlalib.proto" Link="protos\carlalib.proto" />
   </ItemGroup>
 
   <PropertyGroup>

@@ -6,7 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using System.Diagnostics.CodeAnalysis;
-using System.Threading.Channels;
 using ServiceDescriptor = Google.Protobuf.Reflection.ServiceDescriptor;
 
 [assembly: SuppressMessage("Performance", "CA1873:Avoid potentially expensive logging")]
@@ -60,6 +59,7 @@ class Program
         serviceCollection.AddTransient<Driving.DrivingService>();
         serviceCollection.AddTransient<Camera.CameraService>();
         serviceCollection.AddTransient<Carla.CarlaService>();
+        serviceCollection.AddTransient<CarlaLib.CarlaLibService>();
 
         var serviceProvider = serviceCollection.BuildServiceProvider();
 
@@ -184,6 +184,15 @@ class Program
                 global::Carla.Dispatcher.Descriptor,
                 service => global::Carla.Dispatcher.BindService(
                     (global::Carla.Dispatcher.DispatcherBase)service
+                )
+            ),
+            CreateService<CarlaLib.CarlaLibService>(
+                serviceProvider,
+                "CarlaLib",
+                (int)Common.Ports.CarlaLib,
+                global::CarlaLib.Dispatcher.Descriptor,
+                service => global::CarlaLib.Dispatcher.BindService(
+                    (global::CarlaLib.Dispatcher.DispatcherBase)service
                 )
             ),
         };

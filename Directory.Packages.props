@@ -29,6 +29,7 @@
     <PackageVersion Include="StreamDeckSharp" Version="10.0.0" />
     <PackageVersion Include="System.IO.Ports" Version="11.0.0" />
     <PackageVersion Include="System.Management" Version="11.0.0" />
+    <PackageVersion Include="Tuni.CarlaAPI" Version="0.1.0" />
     <PackageVersion Include="Tuni.SmartEyeTools" Version="1.0.2" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package CarlaLib;
+
+import "protos/common.proto";
+import "google/protobuf/empty.proto";
+
+service Dispatcher {
+	rpc IsAvailable (google.protobuf.Empty) returns (Common.Bool) {}
+
+	// Configures Python and Carla API
+	rpc Configure (Config) returns (google.protobuf.Empty) {}
+
+	// Initializes event stream (see "message Event" for the list of events). 
+	rpc ReadEvents (google.protobuf.Empty) returns (stream Event) {}
+
+	// Map getter/setter
+	rpc GetMaps (google.protobuf.Empty) returns (Common.Strings) {}
+	rpc SetMap (Common.String) returns (Common.Bool) {}
+
+	// Weather getter/setter
+	rpc GetWeatherPresets (google.protobuf.Empty) returns (Common.Strings) {}
+	rpc SetWeatherPreset (Common.String) returns (Common.Bool) {}
+}
+
+message Config {
+	optional string pythonDllPath = 1;
+	optional string carlaEggPath = 2;
+	optional string ip = 3;
+	optional int32 port = 4;
+}
+
+message Data {
+	map<string, Common.Vector> actors = 1;
+}
+
+message Event {
+	oneof value {
+		bool isConnected = 1;
+	}
+}

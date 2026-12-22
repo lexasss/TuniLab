@@ -2,6 +2,13 @@
 
 namespace Common;
 
+public static class Constants
+{
+    public const string CORE_VERSION = "0.6";
+    public const int FILE_CHUNK_SIZE = 64 * 1024;
+
+}
+
 public enum Ports
 {
     Server = 30049,
@@ -17,19 +24,13 @@ public enum Ports
     Driving = 30059,
     Camera = 30060,
     Carla = 30061,
+    CarlaLib = 30062,
 }
 
 public interface ILoggable
 {
     string[] ToStringArray();
     string[] ToStringArray(int decimals);
-}
-
-public static class Constants
-{
-    public const string CORE_VERSION = "0.5";
-    public const int FILE_CHUNK_SIZE = 64 * 1024;
-
 }
 
 public static class Awaitable

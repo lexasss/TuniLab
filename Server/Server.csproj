@@ -27,6 +27,7 @@
     <PackageReference Include="StreamDeckSharp" />
     <PackageReference Include="System.IO.Ports" />
     <PackageReference Include="System.Management" />
+    <PackageReference Include="Tuni.CarlaAPI" />
     <PackageReference Include="Tuni.SmartEyeTools" />
   </ItemGroup>
 
