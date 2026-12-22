@@ -68,7 +68,7 @@ class Program
         _logger.LogInformation("Core version {version}, build time {bt}", Common.Constants.CORE_VERSION, Core.BuildInfo.BuildTime);
 
         var creators = new Task<GrpcService?>[]
-        {
+        {/*
             CreateService<ServerService>(
                 serviceProvider,
                 "Server",
@@ -185,7 +185,7 @@ class Program
                 service => global::Carla.Dispatcher.BindService(
                     (global::Carla.Dispatcher.DispatcherBase)service
                 )
-            ),
+            ),*/
             CreateService<CarlaLib.CarlaLibService>(
                 serviceProvider,
                 "CarlaLib",
@@ -198,6 +198,31 @@ class Program
         };
 
         Task.WaitAll(creators);
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(500);
+            /*
+            if (!Python.Runtime.PythonEngine.IsInitialized)
+            {
+                Python.Runtime.Runtime.PythonDLL = @"C:\Python-3.7.9-win32\python37.dll";
+                try
+                {
+                    Python.Runtime.PythonEngine.Initialize();
+                    Python.Runtime.PythonEngine.BeginAllowThreads();
+                }
+                catch
+                {
+                    Console.WriteLine("Failed to load Python");
+                    return;
+                }
+            }*/
+
+            var carlalib = serviceProvider.GetRequiredService<CarlaLib.CarlaLibService>();
+            await carlalib.Configure(new global::CarlaLib.Config(), null);
+            var maps = await carlalib.GetMaps(new Google.Protobuf.WellKnownTypes.Empty(), null);
+            foreach (var map in maps.Items)
+                Console.WriteLine(map);
+        });
 
         List<IService> services = [];
         List<Grpc.Core.Server> servers = [];
@@ -209,7 +234,7 @@ class Program
                 servers.Add(creator.Result.Server);
             }
         }
-
+        /*
         var telemetryServices = services
             .Where(s => s is ITelemetryService)
             .Cast<ITelemetryService>();
@@ -222,11 +247,11 @@ class Program
         };  
 
         await xmodalClient.ConnectAsync();
-
+        */
         Console.WriteLine("Press any key to stop the server...");
         Console.ReadKey(true);
 
-        await xmodalClient.DisconnectAsync();
+        //await xmodalClient.DisconnectAsync();
 
         foreach (var service in services)
             service.Dispose();

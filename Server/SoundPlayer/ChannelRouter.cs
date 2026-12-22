@@ -97,6 +97,8 @@ public sealed class ChannelRouter :
             DataFlow.Render,
             DeviceState.Active);
         using var device = devices.FirstOrDefault(d => d.FriendlyName.Contains("MOTU pro audio", StringComparison.OrdinalIgnoreCase));
+        if (device == null)
+            return;
 
         WasapiPlayer soundPlayer = new WasapiPlayerBuilder()
             .WithDevice(device)
@@ -127,7 +129,7 @@ public sealed class ChannelRouter :
                 channelEnablingMap,
                 soundPlayer.DeviceMixFormat);
 
-            if (!soundPlayer.IsFormatSupported(router.WaveFormat, out WaveFormat bmf))
+            if (!soundPlayer.IsFormatSupported(router.WaveFormat, out WaveFormat? bmf))
             {
                 var uf = router.WaveFormat;
                 Console.WriteLine($"Unsupported format : channels = {uf.Channels}, encoding = {uf.Encoding}, sample rate = {uf.SampleRate}, block align = {uf.BlockAlign}, bps = {uf.BitsPerSample}");

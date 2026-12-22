@@ -5,8 +5,9 @@
     <UseWPF>true</UseWPF>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>TuniLab.$(MSBuildProjectName)</AssemblyName>
-    <Platforms>AnyCPU;x64;x86</Platforms>
-    <Product>TuniLab Server</Product>
+	  <!--Platforms>AnyCPU;x64;x86</Platforms-->
+	<Platforms>x64</Platforms>
+	<Product>TuniLab Server</Product>
     <PackageId>TuniLabServer</PackageId>
     <Description>TuniLab Server</Description>
   </PropertyGroup>

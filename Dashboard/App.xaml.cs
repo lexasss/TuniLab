@@ -61,6 +61,7 @@ public partial class App : Application
         services.AddSingleton<TobiiEyeXClient>();
         services.AddSingleton<CameraClient>();
         services.AddSingleton<CarlaClient>();
+        services.AddSingleton<CarlaLibClient>();
 
         services.AddTransient<LeapMotionViewModel>();
         services.AddTransient<SmartEyeViewModel>();
@@ -73,6 +74,7 @@ public partial class App : Application
         services.AddTransient<TobiiEyeXViewModel>();
         services.AddTransient<CameraViewModel>();
         services.AddTransient<CarlaViewModel>();
+        services.AddTransient<CarlaLibViewModel>();
 
         services.AddTransient<MainViewModel>();
         services.AddTransient<MainWindow>();

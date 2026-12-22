@@ -92,6 +92,8 @@ internal class SoundPlayerService :
 
         _soundPlayer?.Dispose();
         _soundPlayer = CreatePlayer(request.DeviceId);
+        if (_soundPlayer == null)
+            return Common.Awaitable.From(result);
 
         if (request.SoundCase == Proto.SoundDescription.SoundOneofCase.Tone)
         {
@@ -208,9 +210,12 @@ internal class SoundPlayerService :
         return devices.FirstOrDefault(d => d.ID == id);
     }
 
-    private WasapiPlayer CreatePlayer(string deviceId)
+    private WasapiPlayer? CreatePlayer(string deviceId)
     {
         var device = GetDevice(deviceId);
+        if (device == null)
+            return null;
+
         var soundPlayer = new WasapiPlayerBuilder()
             .WithDevice(device)
             .WithEventSync()

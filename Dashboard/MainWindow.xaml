@@ -62,11 +62,17 @@
             Grid.RowSpan="2"
             DataContext="{Binding Driving}" />
 
-        <views:Carla
-            Grid.Row="0"
+        <Grid Grid.Row="0"
             Grid.Column="6"
-            Grid.RowSpan="2"
-            DataContext="{Binding Carla}" />
+            Grid.RowSpan="2">
+            <Grid.RowDefinitions>
+                <RowDefinition/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <views:Carla Grid.Row="0" DataContext="{Binding Carla}" />
+            <views:CarlaLib Grid.Row="1" DataContext="{Binding CarlaLib}" />
+        </Grid>
 
         <views:TensionR
             Grid.Row="1"
