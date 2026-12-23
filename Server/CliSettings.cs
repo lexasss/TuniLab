@@ -46,9 +46,11 @@ internal class CliSettings : CommandSettings
     [DefaultValue(false)]
     public bool IsDebugMode { get; set; }
 
-    public void Resolve()
+    public bool Resolve()
     {
         SelectServices();
+
+        return Services != ServiceTypes.None;
     }
 
     #region Internal

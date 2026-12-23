@@ -30,18 +30,35 @@
                 <widgets:Indicator IsOn="{Binding IsConnected, Mode=OneWay}"
                                    Text="Connected"/>
                 <Separator/>
-                <StackPanel IsEnabled="{Binding IsConnected, Converter={StaticResource InvertBoolean}}">
-                    <Label Content="Python DLL path:"/>
-                    <TextBox Text="{Binding PythonDllPath}"/>
-                    <Label Content="Carla EGG path:"/>
-                    <TextBox Text="{Binding CarlaEggPath}"/>
+                <StackPanel IsEnabled="{Binding IsAvailable}">
+                    <StackPanel IsEnabled="{Binding IsConnected, Converter={StaticResource InvertBoolean}}">
+                        <Label Content="Python DLL path:"/>
+                        <TextBox Text="{Binding PythonDllPath}"/>
+                        <Label Content="Carla EGG path:"/>
+                        <TextBox Text="{Binding CarlaEggPath}"/>
+                    </StackPanel>
                     <Button Margin="4"
                             Content="{Binding ConnectButtonContent}"
-                            Command="{Binding ConnectCommand}"
-                            IsEnabled="{Binding IsConnecting, Converter={StaticResource InvertBoolean}}"/>
+                            Command="{Binding ConnectCommand}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                <Setter Property="IsEnabled" Value="False"/>
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsAvailable}" Value="True"/>
+                                            <Condition Binding="{Binding IsConnecting}" Value="False"/>
+                                            <Condition Binding="{Binding IsConnected}" Value="False"/>
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="IsEnabled" Value="True"/>
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
                 </StackPanel>
                 <Separator/>
-                <Grid IsEnabled="{Binding IsAvailable}">
+                <Grid IsEnabled="{Binding IsConnected}">
                     <Grid.RowDefinitions>
                         <RowDefinition/>
                         <RowDefinition/>

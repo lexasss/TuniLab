@@ -47,7 +47,8 @@ class Program : Command<CliSettings>
     /// <returns>0 as marker than user did not requested to exit, non-zero otherwise</returns>
     public override int Execute(CommandContext context, CliSettings settings, CancellationToken cts)
     {
-        settings.Resolve();
+        if (!settings.Resolve())
+            return -1;
 
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Information()
