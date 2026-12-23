@@ -7,6 +7,17 @@ using Proto = global::Carla;
 
 namespace Server.Carla;
 
+internal class CarlaXModalSource(string type, string name, float min, float max, string fieldName) : 
+    XModalSource<Proto.Data>(type, name, min, max, s => {
+        if (s.Values.TryGetValue(fieldName, out float value))
+            return value;
+        else
+            return null;
+    })
+{
+    public string FieldName { get; } = fieldName;
+}
+
 internal class CarlaService : 
     Proto.Dispatcher.DispatcherBase,
     ITelemetryService
@@ -161,15 +172,15 @@ internal class CarlaService :
 
     const string XMODAL_SOURCE_TYPE = "carla";
 
-    XModalSource<Proto.Data>[] _xmodalSources = [
-        new(XMODAL_SOURCE_TYPE, "distance", 0, 10000, s => (float)s.Values["total_distance"]),
-        new(XMODAL_SOURCE_TYPE, "speed", 0, 200, s => (float)s.Values["speed"]),
-        new(XMODAL_SOURCE_TYPE, "steering", -360, 360, s => (float)s.Values["steering_input"]),
-        new(XMODAL_SOURCE_TYPE, "throttle", 0, 1, s => (float)s.Values["throttle_input"]),
-        new(XMODAL_SOURCE_TYPE, "brake", 0, 1, s => (float)s.Values["brake_input"]),
-        new(XMODAL_SOURCE_TYPE, "gforce_lat", -10, 10, s => (float)s.Values["gforce_lateral"]),
-        new(XMODAL_SOURCE_TYPE, "gforce_lon", -10, 10, s => (float)s.Values["gforce_longitudinal"]),
-        new(XMODAL_SOURCE_TYPE, "engine_rate", 0, 10000, s => (float)s.Values["engine_rate"]),
+    readonly CarlaXModalSource[] _xmodalSources = [
+        new(XMODAL_SOURCE_TYPE, "distance", 0, 10000, "total_distance"),
+        new(XMODAL_SOURCE_TYPE, "speed", 0, 200, "speed"),
+        new(XMODAL_SOURCE_TYPE, "steering", -360, 360, "steering_input"),
+        new(XMODAL_SOURCE_TYPE, "throttle", 0, 1, "throttle_input"),
+        new(XMODAL_SOURCE_TYPE, "brake", 0, 1, "brake_input"),
+        new(XMODAL_SOURCE_TYPE, "gforce_lat", -10, 10, "gforce_lateral"),
+        new(XMODAL_SOURCE_TYPE, "gforce_lon", -10, 10, "gforce_longitudinal"),
+        new(XMODAL_SOURCE_TYPE, "engine_rate", 0, 10000, "engine_rate"),
     ];
 
     readonly ILogger _logger;
@@ -218,7 +229,7 @@ internal class CarlaService :
                 }
             }
         }
-        catch { }
+        catch (Exception ex){ Console.WriteLine($"General error: {ex.Message}");  }
     }
 
     #endregion
