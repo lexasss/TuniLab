@@ -48,14 +48,16 @@ internal class CliSettings : CommandSettings
 
     public bool Resolve()
     {
-        SelectServices();
+        bool canContinue = true;
 
-        return Services != ServiceTypes.None;
+        canContinue = canContinue && SelectServices();
+
+        return canContinue;
     }
 
     #region Internal
 
-    private void SelectServices()
+    private bool SelectServices()
     {
         var availableServices = Enum.GetValues<ServiceTypes>()
             .Where(x => x is not ServiceTypes.None and not ServiceTypes.All);
@@ -74,6 +76,12 @@ internal class CliSettings : CommandSettings
                 (result, service) => result | service);
         }
 
+        if (Services == ServiceTypes.None)
+        {
+            AnsiConsole.MarkupLine("[red]No services enabled[/]");
+            return false;
+        }
+
         AnsiConsole.WriteLine("Enabled services:");
         foreach (ServiceTypes st in availableServices)
         {
@@ -82,6 +90,8 @@ internal class CliSettings : CommandSettings
                 AnsiConsole.MarkupLine($" - [green]{st}[/]");
             }
         }
+
+        return true;
     }
 
     #endregion

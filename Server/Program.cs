@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Serilog;
+using Spectre.Console;
 using Spectre.Console.Cli;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
@@ -48,7 +49,10 @@ class Program : Command<CliSettings>
     public override int Execute(CommandContext context, CliSettings settings, CancellationToken cts)
     {
         if (!settings.Resolve())
+        {
+            AnsiConsole.WriteLine("Exiting...");
             return -1;
+        }
 
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Information()
