@@ -229,7 +229,10 @@ internal class CarlaService :
                 }
             }
         }
-        catch (Exception ex){ Console.WriteLine($"General error: {ex.Message}");  }
+        catch (Exception)
+        { 
+            // Console.WriteLine($"General error: {ex.Message}");
+        }
     }
 
     #endregion

@@ -1,6 +1,7 @@
 ﻿using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Microsoft.Extensions.Options;
+using System.Text.RegularExpressions;
 
 namespace GrpcClients;
 
@@ -30,7 +31,14 @@ public sealed class CarlaLibClient :
                 return [];
 
             var wps = _client.GetWeatherPresets(new Empty());
-            return wps.Items.ToArray();
+            return wps.Items.ToArray().Select(item =>
+            {
+                return Regex.Replace(
+                    item.ToString() ?? "",
+                    "(?<=[^A-Z])([A-Z])", " $1",
+                    RegexOptions.Compiled
+                ).Trim();
+            }).ToArray();
         }
     }
 
@@ -84,6 +92,7 @@ public sealed class CarlaLibClient :
         if (!_isConnected)
             return false;
 
+        name = name.Replace(" ", string.Empty);
         return _client.SetWeatherPreset(new Common.String(name)).Value;
     }
 
