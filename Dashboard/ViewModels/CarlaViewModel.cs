@@ -71,15 +71,6 @@ public partial class CarlaViewModel : ObservableObject
         };
     }
 
-    private void Field_CheckedChanged(object? sender, EventArgs e)
-    {
-        var checkedFields = Fields
-            .Where(f => f.IsChecked)
-            .Select(f => f.Name)
-            .ToArray();
-        _client.SetStreamingFields(checkedFields);
-    }
-
     #region Internal
 
     readonly GrpcClients.CarlaClient _client;
@@ -109,6 +100,15 @@ public partial class CarlaViewModel : ObservableObject
         foreach (var kv in data.Values)
             sb.AppendLine($"{kv.Key} = {kv.Value:F2}");
         Data = sb.ToString();
+    }
+
+    private void Field_CheckedChanged(object? sender, EventArgs e)
+    {
+        var checkedFields = Fields
+            .Where(f => f.IsChecked)
+            .Select(f => f.Name)
+            .ToArray();
+        _client.SetStreamingFields(checkedFields);
     }
 
     #endregion

@@ -12,6 +12,9 @@ internal class FileHelper
         string folder,
         ILogger logger)
     {
+        if (!Directory.Exists(folder))
+            Directory.CreateDirectory(folder);
+
         var result = await UploadFile(requestStream, context, folder);
 
         if (result.Size > 0)
@@ -31,6 +34,9 @@ internal class FileHelper
     {
         if (string.IsNullOrEmpty(filename))
             return null;
+
+        if (!Directory.Exists(folder))
+            Directory.CreateDirectory(folder);
 
         string filePath = filename;
         if (!Path.IsPathRooted(filePath))
@@ -55,6 +61,9 @@ internal class FileHelper
         string[] extensions,
         ILogger logger)
     {
+        if (!Directory.Exists(folder))
+            Directory.CreateDirectory(folder);
+
         try
         {
             List<string> files = [];
@@ -88,6 +97,9 @@ internal class FileHelper
         string folder,
         string[] extensions)
     {
+        if (!Directory.Exists(folder))
+            Directory.CreateDirectory(folder);
+
         var files = new Common.Strings();
         foreach (var ext in extensions)
         {

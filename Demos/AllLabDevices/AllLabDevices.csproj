@@ -3,6 +3,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>TuniLab.Demo.$(MSBuildProjectName)</AssemblyName>
+    <Platforms>AnyCPU;x64;x86;x64</Platforms>
   </PropertyGroup>
 
   <ItemGroup>

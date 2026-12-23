@@ -6,12 +6,13 @@
              xmlns:local="clr-namespace:Dashboard"
              xmlns:widgets="clr-namespace:Dashboard.Widgets"
              xmlns:md="clr-namespace:MaterialDesignThemes.Wpf;assembly=MaterialDesignThemes.Wpf"
+             xmlns:conv="clr-namespace:MaterialDesignThemes.Wpf.Converters;assembly=MaterialDesignThemes.Wpf"
              mc:Ignorable="d" 
              d:DesignHeight="450"
              d:DesignWidth="200">
     
     <UserControl.Resources>
-        <local:ValueToBooleanConverter x:Key="ValueToBoolean"/>
+        <conv:InvertBooleanConverter x:Key="InvertBoolean"/>
     </UserControl.Resources>
     
     <Border Style="{StaticResource Card}">
@@ -26,6 +27,19 @@
             <StackPanel Margin="4">
                 <widgets:Indicator IsOn="{Binding IsAvailable, Mode=OneWay}"
                                    Text="Available"/>
+                <widgets:Indicator IsOn="{Binding IsConnected, Mode=OneWay}"
+                                   Text="Connected"/>
+                <Separator/>
+                <StackPanel IsEnabled="{Binding IsConnected, Converter={StaticResource InvertBoolean}}">
+                    <Label Content="Python DLL path:"/>
+                    <TextBox Text="{Binding PythonDllPath}"/>
+                    <Label Content="Carla EGG path:"/>
+                    <TextBox Text="{Binding CarlaEggPath}"/>
+                    <Button Margin="4"
+                            Content="{Binding ConnectButtonContent}"
+                            Command="{Binding ConnectCommand}"
+                            IsEnabled="{Binding IsConnecting, Converter={StaticResource InvertBoolean}}"/>
+                </StackPanel>
                 <Separator/>
                 <Grid IsEnabled="{Binding IsAvailable}">
                     <Grid.RowDefinitions>

@@ -9,11 +9,12 @@ public sealed class CarlaLibClient :
 {
     public event EventHandler<bool>? ConnectionChanged;
 
+    public bool IsConnected => _isConnected;
     public string[] Maps
     {
         get
         {
-            if (!_isAvailable)
+            if (!_isConnected)
                 return [];
 
             var maps = _client.GetMaps(new Empty());
@@ -25,7 +26,7 @@ public sealed class CarlaLibClient :
     {
         get
         {
-            if (!_isAvailable)
+            if (!_isConnected)
                 return [];
 
             var wps = _client.GetWeatherPresets(new Empty());
@@ -33,20 +34,10 @@ public sealed class CarlaLibClient :
         }
     }
 
-    public CarlaLibClient(IOptions<GrpcSettings> appSettings,
-        string? pythonDllPath = null,
-        string? carlaEggPath = null,
-        string ip = "localhost",
-        int port = 2000)
+    public CarlaLibClient(IOptions<GrpcSettings> appSettings)
         : base(appSettings, (int)Common.Ports.CarlaLib)
     {
         _client = new CarlaLib.Dispatcher.DispatcherClient(_channel);
-        _config = new CarlaLib.Config() {
-            PythonDllPath = pythonDllPath,
-            CarlaEggPath = carlaEggPath,
-            Ip = ip,
-            Port = port
-        };
     }
 
     public override void Dispose()
@@ -56,17 +47,41 @@ public sealed class CarlaLibClient :
         base.Dispose();
     }
 
-    public bool SetMap(string map) 
+    public void Connect(
+        string? pythonDllPath = null,
+        string? carlaEggPath = null,
+        string ip = "localhost",
+        int port = 2000)
     {
-        if (!_isAvailable)
-            return false;
+        var config = new CarlaLib.Config()
+        {
+            PythonDllPath = pythonDllPath ?? string.Empty,
+            CarlaEggPath = carlaEggPath ?? string.Empty,
+            Ip = ip,
+            Port = port
+        };
+        _client.ConfigureAsync(config);
+    }
 
-        return _client.SetMap(new Common.String(map)).Value;
+    public string GetMap()
+    {
+        if (!_isConnected)
+            return string.Empty;
+
+        return _client.GetMap(new Empty()).Value;
+    }
+
+    public void SetMap(string map) 
+    {
+        if (!_isConnected)
+            return;
+
+        _client.SetMapAsync(new Common.String(map));
     }
 
     public bool SetWeatherPreset(string name) 
     {
-        if (!_isAvailable)
+        if (!_isConnected)
             return false;
 
         return _client.SetWeatherPreset(new Common.String(name)).Value;
@@ -74,14 +89,9 @@ public sealed class CarlaLibClient :
 
     #region Internal
 
-    CarlaLib.Config _config;
-
     protected override void Initialize()
     {
-        _client.Configure(_config);
-
         _isAvailable = _client.IsAvailable(new Empty()).Value;
-
         if (_isAvailable)
         {
             _ = ReadEvents();
@@ -99,6 +109,7 @@ public sealed class CarlaLibClient :
         switch (evt.ValueCase)
         {
             case CarlaLib.Event.ValueOneofCase.IsConnected:
+                _isConnected = evt.IsConnected;
                 ConnectionChanged?.Invoke(this, evt.IsConnected);
                 break;
             default:

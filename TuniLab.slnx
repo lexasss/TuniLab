@@ -5,7 +5,10 @@
     <Platform Name="x86" />
   </Configurations>
   <Folder Name="/Demos/">
-    <Project Path="Demos/AllLabDevices/AllLabDevices.csproj" Id="0e0284a1-fda9-44b0-97d1-e2b57d3ad088" />
+    <Project Path="Demos/AllLabDevices/AllLabDevices.csproj" Id="0e0284a1-fda9-44b0-97d1-e2b57d3ad088">
+      <Platform Solution="Debug|x64" Project="x64" />
+      <Platform Solution="Debug|x86" Project="x86" />
+    </Project>
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path="Directory.Build.props" />
@@ -19,11 +22,19 @@
     <Platform Solution="*|x64" Project="x64" />
     <Platform Solution="Debug|x86" Project="x86" />
   </Project>
-  <Project Path="GrpcClients/GrpcClients.csproj" Id="6d37a5df-fc98-4747-8760-74935a8d7e38" />
+  <Project Path="GrpcClients/GrpcClients.csproj" Id="6d37a5df-fc98-4747-8760-74935a8d7e38">
+    <Platform Solution="Debug|x64" Project="x64" />
+    <Platform Solution="Debug|x86" Project="x86" />
+  </Project>
   <Project Path="Server/Server.csproj">
     <Platform Solution="*|x64" Project="x64" />
     <Platform Solution="Debug|x86" Project="x86" />
   </Project>
-  <Project Path="Tools/Tools.csproj" Id="6933c35d-f667-4557-95d5-4a0fef31e7c5" />
-  <Project Path="XModalApi/XModalApi.csproj" Id="01773da7-887f-443d-8b87-75ba5919b959" />
+  <Project Path="Tools/Tools.csproj" Id="6933c35d-f667-4557-95d5-4a0fef31e7c5">
+    <Platform Solution="Debug|x64" Project="x64" />
+    <Platform Solution="Debug|x86" Project="x86" />
+  </Project>
+  <Project Path="XModalApi/XModalApi.csproj" Id="01773da7-887f-443d-8b87-75ba5919b959">
+    <Platform Solution="Debug|x64" Project="x64" />
+  </Project>
 </Solution>

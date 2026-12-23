@@ -7,6 +7,7 @@ import "google/protobuf/empty.proto";
 
 service Dispatcher {
 	rpc IsAvailable (google.protobuf.Empty) returns (Common.Bool) {}
+	rpc IsConnected (google.protobuf.Empty) returns (Common.Bool) {}
 
 	// Configures Python and Carla API
 	rpc Configure (Config) returns (google.protobuf.Empty) {}
@@ -16,6 +17,7 @@ service Dispatcher {
 
 	// Map getter/setter
 	rpc GetMaps (google.protobuf.Empty) returns (Common.Strings) {}
+	rpc GetMap (google.protobuf.Empty) returns (Common.String) {}
 	rpc SetMap (Common.String) returns (Common.Bool) {}
 
 	// Weather getter/setter
