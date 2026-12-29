@@ -3,16 +3,36 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
              xmlns:local="clr-namespace:Dashboard"
              xmlns:widgets="clr-namespace:Dashboard.Widgets"
              xmlns:md="clr-namespace:MaterialDesignThemes.Wpf;assembly=MaterialDesignThemes.Wpf"
              xmlns:conv="clr-namespace:MaterialDesignThemes.Wpf.Converters;assembly=MaterialDesignThemes.Wpf"
+             xmlns:core="clr-namespace:CarlaLib;assembly=TuniLab.Core"
              mc:Ignorable="d" 
-             d:DesignHeight="450"
+             d:DesignHeight="550"
              d:DesignWidth="200">
     
     <UserControl.Resources>
         <conv:InvertBooleanConverter x:Key="InvertBoolean"/>
+
+        <ObjectDataProvider x:Key="LaneTypes"
+                            MethodName="GetValues"
+                            ObjectType="{x:Type sys:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="core:Lane"/>
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+
+        <!--Style TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignComboBox}">
+            <Setter Property="Margin" Value="4,0"/>
+        </Style>
+        <Style TargetType="TextBox" BasedOn="{StaticResource MaterialDesignTextBox}">
+            <Setter Property="Margin" Value="4,0"/>
+        </Style-->
+        <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
+            <Setter Property="Margin" Value="4"/>
+        </Style>
     </UserControl.Resources>
     
     <Border Style="{StaticResource Card}">
@@ -32,13 +52,14 @@
                 <Separator/>
                 <StackPanel IsEnabled="{Binding IsAvailable}">
                     <StackPanel IsEnabled="{Binding IsConnected, Converter={StaticResource InvertBoolean}}">
-                        <Label Content="Python DLL path:"/>
+                        <Label Content="Python DLL path:"
+                               FontSize="10"/>
                         <TextBox Text="{Binding PythonDllPath}"/>
-                        <Label Content="Carla EGG path:"/>
+                        <Label Content="Carla EGG path:"
+                               FontSize="10"/>
                         <TextBox Text="{Binding CarlaEggPath}"/>
                     </StackPanel>
-                    <Button Margin="4"
-                            Content="{Binding ConnectButtonContent}"
+                    <Button Content="{Binding ConnectButtonContent}"
                             Command="{Binding ConnectCommand}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -87,8 +108,55 @@
                     </ComboBox>
                 </Grid>
                 <Separator/>
+                <StackPanel IsEnabled="{Binding IsConnected}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <Label Grid.Row="0"
+                               Grid.Column="0"
+                               Content="Model"/>
+                        <ComboBox Grid.Row="0"
+                                  Grid.Column="1"
+                                  ItemsSource="{Binding CarModels}"
+                                  SelectedItem="{Binding CarModel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Label Grid.Row="1"
+                               Grid.Column="0"
+                               Content="Distance"/>
+                        <TextBox Grid.Row="1"
+                                 Grid.Column="1"
+                                 Text="{Binding CarDistance}"/>
+                        <Label Grid.Row="2"
+                               Grid.Column="0"
+                               Content="Lane"/>
+                        <ComboBox Grid.Row="2"
+                                  Grid.Column="1"
+                                  ItemsSource="{Binding Source={StaticResource LaneTypes}}"
+                                  SelectedItem="{Binding CarLane, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0"
+                                Content="Spawn"
+                                IsEnabled="{Binding CarModel, Converter={x:Static conv:StringLengthValueConverter.Instance}}"
+                                Command="{Binding SpawnCommand}"/>
+                        <Button Grid.Column="1"
+                                Content="Destroy"
+                                Command="{Binding DestroyAllSpawnedCarsCommand}"/>
+                    </Grid>
+                </StackPanel>
+
                 <TextBlock Style="{StaticResource Data}"
-                           Text="{Binding Data, Mode=OneWay}"/>
+                           Text="{Binding Info, Mode=OneWay}"/>
             </StackPanel>
         </StackPanel>
     </Border>

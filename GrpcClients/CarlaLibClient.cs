@@ -22,7 +22,6 @@ public sealed class CarlaLibClient :
             return maps.Items.ToArray();
         }
     }
-
     public string[] WeatherPresets
     {
         get
@@ -53,6 +52,15 @@ public sealed class CarlaLibClient :
         _eventsCall?.Dispose();
 
         base.Dispose();
+    }
+
+    public string[] GetActorNames(CarlaLib.ActorType type)
+    {
+        if (!_isConnected)
+            return [];
+
+        var actorNames = _client.GetBlueprintNames(new CarlaLib.ActorRequest() { Type = type });
+        return actorNames.Items.ToArray();
     }
 
     public void Connect(
@@ -94,6 +102,34 @@ public sealed class CarlaLibClient :
 
         name = name.Replace(" ", string.Empty);
         return _client.SetWeatherPreset(new Common.String(name)).Value;
+    }
+
+    public bool Spawn(string name, float distance, CarlaLib.Lane lane, bool enableAutopilot = true)
+    {
+        if (!_isConnected)
+            return false;
+
+        var request = new CarlaLib.SpawningVehiclesAtEgoCar() { 
+            EnableAutopilot = enableAutopilot
+        };
+        request.Items.Add(new CarlaLib.SpawningVehicleAtEgoCar() { 
+            BlueprintName = name,
+            Distance = distance,
+            Lane = lane
+        });
+        var results = _client.SpawnAtEgoCar(request);
+        return results.Items.Count > 0 && results.Items[0] > 0;
+    }
+
+    public void DestroySpawnedObjects(IReadOnlyList<int>? ids = null)
+    {
+        if (!_isConnected)
+            return;
+
+        var request = new CarlaLib.IntArray();
+        if (ids != null)
+            request.Items.AddRange(ids);
+        _client.DestroySpawnedObjects(request);
     }
 
     #region Internal

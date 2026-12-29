@@ -16,11 +16,6 @@
     
     <Border Style="{StaticResource Card}">
         <StackPanel>
-            <StackPanel.Resources>
-                <Style TargetType="widgets:Indicator">
-                    <Setter Property="Margin" Value="8,0"/>
-                </Style>
-            </StackPanel.Resources>
             <Label Style="{StaticResource Device}"
                    Content="Camera"/>
             <StackPanel Margin="4">
@@ -109,7 +104,7 @@
                                 ToolTip="Current timestamp will be set as the file name if the field is empty."
                                 Command="{Binding SetVideoFileNameCommand}"/>
                     </Grid>
-                    <widgets:Indicator Grid.Row="3" Grid.Column="0"
+                    <widgets:Indicator Grid.Row="3" Grid.ColumnSpan="2"
                                        IsOn="{Binding IsReadyToRecord, Mode=OneWay}"
                                        Text="Ready"/>
                 </Grid>

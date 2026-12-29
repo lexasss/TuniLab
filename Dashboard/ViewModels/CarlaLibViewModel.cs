@@ -28,11 +28,21 @@ public partial class CarlaLibViewModel : ObservableObject
 
     public ObservableCollection<string> Maps { get; } = [];
     public ObservableCollection<string> WeatherPresets { get; } = [];
+    public ObservableCollection<string> CarModels { get; } = [];
 
     [ObservableProperty]
     public partial string? Map { get; set; } = null;
     [ObservableProperty]
     public partial string? WeatherPreset { get; set; } = null;
+    [ObservableProperty]
+    public partial string? CarModel { get; set; } = null;
+    [ObservableProperty]
+    public partial int CarDistance { get; set; } = 20;
+    [ObservableProperty]
+    public partial CarlaLib.Lane CarLane { get; set; } = CarlaLib.Lane.Same;
+
+    [ObservableProperty]
+    public partial string Info { get; set; } = string.Empty;
 
     public CarlaLibViewModel(GrpcClients.CarlaLibClient carlaLibClient)
     {
@@ -58,6 +68,8 @@ public partial class CarlaLibViewModel : ObservableObject
                         Maps.Add(item);
                     foreach (var item in _client.WeatherPresets)
                         WeatherPresets.Add(item);
+                    foreach (var item in _client.GetActorNames(CarlaLib.ActorType.Cars))
+                        CarModels.Add(item);
 
                     Map = _client.GetMap();
                 });
@@ -74,6 +86,22 @@ public partial class CarlaLibViewModel : ObservableObject
     {
         IsConnecting = true;
         _client.Connect(PythonDllPath, CarlaEggPath);
+    }
+
+    [RelayCommand]
+    private void Spawn()
+    {
+        if (CarModel == null)
+            return;
+
+        bool wasSpawned = _client.Spawn(CarModel, CarDistance, CarLane);
+        Info = wasSpawned ? "OK" : "failed";
+    }
+
+    [RelayCommand]
+    private void DestroyAllSpawnedCars()
+    {
+        _client.DestroySpawnedObjects();
     }
 
     partial void OnMapChanged(string? value)

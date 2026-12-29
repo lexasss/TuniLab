@@ -55,22 +55,23 @@
             </StackPanel.Resources>
             <Label Style="{StaticResource Device}"
                    Content="Driving"/>
-            <StackPanel>
+            <StackPanel Margin="4">
                 <widgets:Indicator IsOn="{Binding IsAvailable, Mode=OneWay}"
-                                   Margin="8,0"
                                    Text="Available"/>
                 <Separator/>
                 <Label HorizontalAlignment="Center"
                        Content="Connection status"/>
-                <UniformGrid Margin="8,0">
+                <UniformGrid>
                     <widgets:Indicator IsOn="{Binding IsBaseConnected, Mode=OneWay}"
                                        Text="Base"/>
                     <widgets:Indicator IsOn="{Binding IsWheelConnected, Mode=OneWay}"
-                                       Text="Wheel"/>
+                                       Text="Wheel"
+                                       Margin="4,0"/>
                     <widgets:Indicator IsOn="{Binding ArePedalsConnected, Mode=OneWay}"
-                                       Text="Pedals"/>
+                                       Text="MC Pedals"/>
                     <widgets:Indicator IsOn="{Binding IsActivePedalsHubConnected, Mode=OneWay}"
-                                       Text="Act. pedals"/>
+                                       Text="SC pedals"
+                                       Margin="4,0"/>
                 </UniformGrid>
                 <Separator/>
                 <WrapPanel IsEnabled="{Binding IsAnyDeviceConnected}">

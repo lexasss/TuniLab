@@ -35,9 +35,8 @@
             <StackPanel Grid.Row="0">
                 <Label Style="{StaticResource Device}"
                        Content="CARLA"/>
-                <StackPanel>
+                <StackPanel Margin="4">
                     <widgets:Indicator IsOn="{Binding IsAvailable, Mode=OneWay}"
-                                       Margin="8,0"
                                        Text="Available"/>
                     <Separator/>
                     <WrapPanel>

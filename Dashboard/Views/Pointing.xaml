@@ -31,7 +31,6 @@
                    Content="Pointing"/>
             <StackPanel Margin="4">
                 <widgets:Indicator IsOn="{Binding IsAvailable, Mode=OneWay}"
-                                   Margin="8,0"
                                    Text="Available"/>
                 <Separator/>
                 <Grid>

@@ -127,19 +127,19 @@ class Program : Command<CliSettings>
         XModalApi.XModalWsClient? xmodalClient = XModalClientFactory.Create(
             serviceProvider,
             services);
-        xmodalClient?.ConnectAsync().Wait();
+        xmodalClient?.ConnectAsync().Wait(CancellationToken.None);
 
         Console.WriteLine("Press any key to stop the server...");
         Console.ReadKey(true);
 
-        xmodalClient?.DisconnectAsync().Wait();
+        xmodalClient?.DisconnectAsync().Wait(CancellationToken.None);
 
         foreach (var service in services)
             service.Dispose();
 
         Task.WaitAll(servers.Select(server =>
             server.ShutdownAsync()
-        ));
+        ), CancellationToken.None);
 
         return 0;
     }

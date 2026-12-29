@@ -23,6 +23,30 @@ service Dispatcher {
 	// Weather getter/setter
 	rpc GetWeatherPresets (google.protobuf.Empty) returns (Common.Strings) {}
 	rpc SetWeatherPreset (Common.String) returns (Common.Bool) {}
+
+	// Spawning
+	rpc GetBlueprintNames (ActorRequest) returns (Common.Strings) {}
+	rpc SpawnAtEgoCar (SpawningVehiclesAtEgoCar) returns (IntArray) {}
+	rpc DestroySpawnedObjects (IntArray) returns (google.protobuf.Empty) {}
+}
+
+enum ActorType {
+	ALL = 0;
+	STATIC_OBJECTS = 1;
+	WALKERS = 2;
+	VEHICLES = 3;
+	CARS = 4;
+	BIKES_AND_BYCICLES = 5;
+}
+
+enum Lane {
+	SAME = 0;
+	LEFT = 1;
+	RIGHT = 2;
+}
+
+message IntArray {
+	repeated int32 items = 1;
 }
 
 message Config {
@@ -32,8 +56,19 @@ message Config {
 	optional int32 port = 4;
 }
 
-message Data {
-	map<string, Common.Vector> actors = 1;
+message ActorRequest {
+	ActorType type = 1;
+}
+
+message SpawningVehicleAtEgoCar {
+	string blueprintName = 1;
+	Lane lane = 2;
+	float distance = 3;
+}
+
+message SpawningVehiclesAtEgoCar {
+	repeated SpawningVehicleAtEgoCar items = 1;
+	bool enableAutopilot = 2;
 }
 
 message Event {

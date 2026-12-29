@@ -30,11 +30,6 @@
             <Label Style="{StaticResource Device}"
                    Content="TensionR Belt"/>
             <StackPanel Margin="4">
-                <StackPanel.Resources>
-                    <Style TargetType="widgets:Indicator">
-                        <Setter Property="Margin" Value="4,0"/>
-                    </Style>
-                </StackPanel.Resources>
                 <widgets:Indicator IsOn="{Binding IsAvailable, Mode=OneWay}"
                                    Text="Available"/>
                 <widgets:Indicator IsOn="{Binding IsConnected, Mode=OneWay}"
