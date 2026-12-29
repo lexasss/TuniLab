@@ -15,6 +15,7 @@
     
     <UserControl.Resources>
         <conv:InvertBooleanConverter x:Key="InvertBoolean"/>
+        <local:ValueToBooleanConverter x:Key="IsNotNull"/>
 
         <ObjectDataProvider x:Key="LaneTypes"
                             MethodName="GetValues"
@@ -125,7 +126,8 @@
                         <ComboBox Grid.Row="0"
                                   Grid.Column="1"
                                   ItemsSource="{Binding CarModels}"
-                                  SelectedItem="{Binding CarModel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                  SelectedItem="{Binding CarModel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  DisplayMemberPath="Name"/>
                         <Label Grid.Row="1"
                                Grid.Column="0"
                                Content="Distance"/>
@@ -147,7 +149,7 @@
                         </Grid.ColumnDefinitions>
                         <Button Grid.Column="0"
                                 Content="Spawn"
-                                IsEnabled="{Binding CarModel, Converter={x:Static conv:StringLengthValueConverter.Instance}}"
+                                IsEnabled="{Binding CarModel, Converter={StaticResource IsNotNull}}"
                                 Command="{Binding SpawnCommand}"/>
                         <Button Grid.Column="1"
                                 Content="Destroy"

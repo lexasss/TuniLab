@@ -8,6 +8,8 @@ namespace GrpcClients;
 public sealed class CarlaLibClient :
     Client<CarlaLib.Dispatcher.DispatcherClient, CarlaLib.Event>
 {
+    public record ActorName(string Name, string Id);
+
     public event EventHandler<bool>? ConnectionChanged;
 
     public bool IsConnected => _isConnected;
@@ -54,13 +56,25 @@ public sealed class CarlaLibClient :
         base.Dispose();
     }
 
-    public string[] GetActorNames(CarlaLib.ActorType type)
+    public ActorName[] GetActorNames(CarlaLib.ActorType type)
     {
         if (!_isConnected)
             return [];
 
         var actorNames = _client.GetBlueprintNames(new CarlaLib.ActorRequest() { Type = type });
-        return actorNames.Items.ToArray();
+        return actorNames.Items
+            .Select(item =>
+            {
+                var p = item.Split('.');
+                var brand = p[1].ToUpper()[0] + p[1][1..];
+                List<string> modelParts = [];
+                p = p[2].Split('_');
+                foreach (var v in p)
+                    modelParts.Add(v.ToUpper()[0] + v[1..]);
+                var model = string.Join(' ', modelParts);
+                return new ActorName($"{brand} {model}", item);
+            })
+            .ToArray();
     }
 
     public void Connect(

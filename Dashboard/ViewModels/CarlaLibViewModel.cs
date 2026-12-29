@@ -28,14 +28,14 @@ public partial class CarlaLibViewModel : ObservableObject
 
     public ObservableCollection<string> Maps { get; } = [];
     public ObservableCollection<string> WeatherPresets { get; } = [];
-    public ObservableCollection<string> CarModels { get; } = [];
+    public ObservableCollection<GrpcClients.CarlaLibClient.ActorName> CarModels { get; } = [];
 
     [ObservableProperty]
     public partial string? Map { get; set; } = null;
     [ObservableProperty]
     public partial string? WeatherPreset { get; set; } = null;
     [ObservableProperty]
-    public partial string? CarModel { get; set; } = null;
+    public partial GrpcClients.CarlaLibClient.ActorName? CarModel { get; set; } = null;
     [ObservableProperty]
     public partial int CarDistance { get; set; } = 20;
     [ObservableProperty]
@@ -56,6 +56,7 @@ public partial class CarlaLibViewModel : ObservableObject
         _client.ConnectionChanged += async (s, e) =>    // handler execution must be disconnected from the event caller
         {
             OnPropertyChanged(nameof(IsConnected));
+            Info = IsConnected ? "OK" : "failed";
 
             IsConnecting = false;
 
@@ -85,6 +86,7 @@ public partial class CarlaLibViewModel : ObservableObject
     private void Connect()
     {
         IsConnecting = true;
+
         _client.Connect(PythonDllPath, CarlaEggPath);
     }
 
@@ -94,7 +96,8 @@ public partial class CarlaLibViewModel : ObservableObject
         if (CarModel == null)
             return;
 
-        bool wasSpawned = _client.Spawn(CarModel, CarDistance, CarLane);
+        Info = string.Empty;
+        bool wasSpawned = _client.Spawn(CarModel.Id, CarDistance, CarLane);
         Info = wasSpawned ? "OK" : "failed";
     }
 

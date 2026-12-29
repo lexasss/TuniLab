@@ -265,7 +265,7 @@ internal class CarlaLibService :
                 if (waypoint == null)
                     continue;
 
-                _logger.LogInformation("Spawning waypoint lane '{id}'", waypoint.LaneId);
+                _logger.LogInformation("Spawning waypoint on lane '{id}'", waypoint.LaneId);
 
                 var blueprint = bpLib.Filter(so.BlueprintName).FirstOrDefault();
                 if (blueprint == null)
