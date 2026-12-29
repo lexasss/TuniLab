@@ -44,7 +44,7 @@
                 </Style>
             </StackPanel.Resources>
             <Label Style="{StaticResource Device}"
-                   Content="CarlaLib"/>
+                   Content="Carla API"/>
             <StackPanel Margin="4">
                 <widgets:Indicator IsOn="{Binding IsAvailable, Mode=OneWay}"
                                    Text="Available"/>

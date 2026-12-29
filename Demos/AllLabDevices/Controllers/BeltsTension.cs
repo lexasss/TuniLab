@@ -10,12 +10,12 @@ internal class BeltsTension : IController
     public int BeltTensionMaximum { get; set; } = 255;
 
     public static Type[] RequiredGrpcClients => [
-        typeof(CarlaClient),
+        typeof(CarlaTelClient),
         typeof(TensionRClient)
     ];
 
     public BeltsTension(
-        CarlaClient carla,
+        CarlaTelClient carla,
         TensionRClient belts)
     {
         _belts = belts;

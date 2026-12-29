@@ -136,13 +136,13 @@ internal class ServiceFactory
                 )
             ));
         if (enabledServices.HasFlag(ServiceTypes.CarlaTel))
-            result.Add(CreateServiceFactory<Carla.CarlaService>(
+            result.Add(CreateServiceFactory<CarlaTel.CarlaTelService>(
                 serviceProvider,
-                "Carla",
+                "CarlaTel",
                 (int)Common.Ports.Carla,
-                global::Carla.Dispatcher.Descriptor,
-                service => global::Carla.Dispatcher.BindService(
-                    (global::Carla.Dispatcher.DispatcherBase)service
+                global::CarlaTel.Dispatcher.Descriptor,
+                service => global::CarlaTel.Dispatcher.BindService(
+                    (global::CarlaTel.Dispatcher.DispatcherBase)service
                 )
             ));
         if (enabledServices.HasFlag(ServiceTypes.CarlaLib))

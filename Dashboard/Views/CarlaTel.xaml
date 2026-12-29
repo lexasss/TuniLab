@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="Dashboard.Views.Carla"
+﻿<UserControl x:Class="Dashboard.Views.CarlaTel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
@@ -34,7 +34,7 @@
             
             <StackPanel Grid.Row="0">
                 <Label Style="{StaticResource Device}"
-                       Content="CARLA"/>
+                       Content="Carla Telemetry"/>
                 <StackPanel Margin="4">
                     <widgets:Indicator IsOn="{Binding IsAvailable, Mode=OneWay}"
                                        Text="Available"/>

@@ -8,7 +8,7 @@ internal class Communicator
 
     public Communicator(IEnumerable<IClient> clients)
     {
-        _carla = (CarlaClient)clients.First(client => client is CarlaClient);
+        _carla = (CarlaTelClient)clients.First(client => client is CarlaTelClient);
 
         Clients = clients.ToArray();
 
@@ -57,7 +57,7 @@ internal class Communicator
 
     #region Internal
 
-    readonly CarlaClient _carla;
+    readonly CarlaTelClient _carla;
 
     IClient[] _requiredClients;
 

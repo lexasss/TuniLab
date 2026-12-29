@@ -3,9 +3,9 @@ using Grpc.Core;
 using Microsoft.Extensions.Logging;
 using System.Net;
 using System.Net.Sockets;
-using Proto = global::Carla;
+using Proto = global::CarlaTel;
 
-namespace Server.Carla;
+namespace Server.CarlaTel;
 
 internal class CarlaXModalSource(string type, string name, float min, float max, string fieldName) : 
     XModalSource<Proto.Data>(type, name, min, max, s => {
@@ -18,7 +18,7 @@ internal class CarlaXModalSource(string type, string name, float min, float max,
     public string FieldName { get; } = fieldName;
 }
 
-internal class CarlaService : 
+internal class CarlaTelService : 
     Proto.Dispatcher.DispatcherBase,
     ITelemetryService
 {
@@ -26,7 +26,7 @@ internal class CarlaService :
 
     public XModalApi.ISource[] XModalSources { get; }
 
-    public CarlaService(
+    public CarlaTelService(
         ILoggerFactory loggerFactory,
         CarlaSettings carlaSettings) : base()
     {

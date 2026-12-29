@@ -34,7 +34,7 @@
     <Compile Update="Views\CarlaLib.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Update="Views\Carla.xaml.cs">
+    <Compile Update="Views\CarlaTel.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
     <Compile Update="Views\Driving.xaml.cs">

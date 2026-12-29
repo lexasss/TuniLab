@@ -1,7 +1,7 @@
 ﻿using System.Buffers.Binary;
 using System.Diagnostics;
 
-namespace Server.Carla;
+namespace Server.CarlaTel;
 
 public record Telemetry
 {

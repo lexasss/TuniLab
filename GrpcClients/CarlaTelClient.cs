@@ -4,21 +4,21 @@ using Microsoft.Extensions.Options;
 
 namespace GrpcClients;
 
-public sealed class CarlaClient :
-    Client<Carla.Dispatcher.DispatcherClient, Carla.Event>,
+public sealed class CarlaTelClient :
+    Client<CarlaTel.Dispatcher.DispatcherClient, CarlaTel.Event>,
     IStreammable
 {
-    public event EventHandler<Carla.Data>? DataUpdated;
+    public event EventHandler<CarlaTel.Data>? DataUpdated;
 
     public bool IsStreamingData => _isStreamingData;
     public bool IsLogging => _isLogging;
 
     public string[] Fields => _client.GetTelemetryFields(new Empty()).Items.ToArray();
 
-    public CarlaClient(IOptions<GrpcSettings> appSettings)
+    public CarlaTelClient(IOptions<GrpcSettings> appSettings)
         : base(appSettings, (int)Common.Ports.Carla)
     {
-        _client = new Carla.Dispatcher.DispatcherClient(_channel);
+        _client = new CarlaTel.Dispatcher.DispatcherClient(_channel);
     }
 
     public override void Dispose()
@@ -83,7 +83,7 @@ public sealed class CarlaClient :
 
     #region Internal
 
-    AsyncServerStreamingCall<Carla.Data>? _dataCall;
+    AsyncServerStreamingCall<CarlaTel.Data>? _dataCall;
 
     protected override void Initialize()
     {
@@ -121,17 +121,17 @@ public sealed class CarlaClient :
         }
     }
 
-    protected override IAsyncStreamReader<Carla.Event> GetEventStream()
+    protected override IAsyncStreamReader<CarlaTel.Event> GetEventStream()
     {
         _eventsCall = _client.ReadEvents(new Empty());
         return _eventsCall.ResponseStream;
     }
 
-    protected override bool HandleEvent(Carla.Event evt)
+    protected override bool HandleEvent(CarlaTel.Event evt)
     {
         switch (evt.ValueCase)
         {
-            case Carla.Event.ValueOneofCase.IsConnected:
+            case CarlaTel.Event.ValueOneofCase.IsConnected:
                 break;
             default:
                 return false;

@@ -28,7 +28,7 @@
     <Protobuf Include="protos\streamdeck.proto" Link="protos\streamdeck.proto" />
     <Protobuf Include="protos\driving.proto" Link="protos\driving.proto" />
     <Protobuf Include="protos\camera.proto" Link="protos\camera.proto" />
-    <Protobuf Include="protos\carla.proto" Link="protos\carla.proto" />
+    <Protobuf Include="protos\carlatel.proto" Link="protos\carlatel.proto" />
     <Protobuf Include="protos\carlalib.proto" Link="protos\carlalib.proto" />
   </ItemGroup>
 
@@ -37,10 +37,7 @@
   </PropertyGroup>
 
   <Target Name="GenerateBuildInfo" BeforeTargets="BeforeCompile">
-    <WriteLinesToFile
-      File="$(IntermediateOutputPath)BuildInfo.cs"
-      Lines="namespace Core%3B public static class BuildInfo { public static readonly string BuildTime = &quot;$(BuildTime)&quot;%3B }"
-      Overwrite="true" />
+    <WriteLinesToFile File="$(IntermediateOutputPath)BuildInfo.cs" Lines="namespace Core%3B public static class BuildInfo { public static readonly string BuildTime = &quot;$(BuildTime)&quot;%3B }" Overwrite="true" />
     <ItemGroup>
       <Compile Include="$(IntermediateOutputPath)BuildInfo.cs" />
     </ItemGroup>

@@ -2,9 +2,9 @@
 
 namespace Dashboard.Views;
 
-public partial class Carla : UserControl
+public partial class CarlaTel : UserControl
 {
-    public Carla()
+    public CarlaTel()
     {
         InitializeComponent();
     }

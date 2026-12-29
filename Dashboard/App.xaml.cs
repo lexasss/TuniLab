@@ -60,7 +60,7 @@ public partial class App : Application
         services.AddSingleton<DrivingClient>();
         services.AddSingleton<TobiiEyeXClient>();
         services.AddSingleton<CameraClient>();
-        services.AddSingleton<CarlaClient>();
+        services.AddSingleton<CarlaTelClient>();
         services.AddSingleton<CarlaLibClient>();
 
         services.AddTransient<LeapMotionViewModel>();
@@ -73,7 +73,7 @@ public partial class App : Application
         services.AddTransient<DrivingViewModel>();
         services.AddTransient<TobiiEyeXViewModel>();
         services.AddTransient<CameraViewModel>();
-        services.AddTransient<CarlaViewModel>();
+        services.AddTransient<CarlaTelViewModel>();
         services.AddTransient<CarlaLibViewModel>();
 
         services.AddTransient<MainViewModel>();

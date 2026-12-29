@@ -1,4 +1,4 @@
-﻿namespace Carla;
+﻿namespace CarlaTel;
 
 public partial class Data : Common.ILoggable
 {

@@ -91,7 +91,7 @@ class Program : Command<CliSettings>
         serviceCollection.AddTransient<StreamDeck.StreamDeckService>();
         serviceCollection.AddTransient<Driving.DrivingService>();
         serviceCollection.AddTransient<Camera.CameraService>();
-        serviceCollection.AddTransient<Carla.CarlaService>();
+        serviceCollection.AddTransient<CarlaTel.CarlaTelService>();
         serviceCollection.AddTransient<CarlaLib.CarlaLibService>();
 
         var serviceProvider = serviceCollection.BuildServiceProvider();

@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package Carla;
+package CarlaTel;
 
 import "protos/common.proto";
 import "google/protobuf/empty.proto";

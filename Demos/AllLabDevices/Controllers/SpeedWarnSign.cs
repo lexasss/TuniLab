@@ -5,7 +5,7 @@ namespace AllLabDevices.Controllers;
 internal class SpeedWarnSign : IController
 {
     public static Type[] RequiredGrpcClients => [
-        typeof(CarlaClient),
+        typeof(CarlaTelClient),
         typeof(ScreenClient)
     ];
 
@@ -15,7 +15,7 @@ internal class SpeedWarnSign : IController
     ];
 
     public SpeedWarnSign(
-        CarlaClient carla,
+        CarlaTelClient carla,
         ScreenClient screen)
     {
         _screen = screen;

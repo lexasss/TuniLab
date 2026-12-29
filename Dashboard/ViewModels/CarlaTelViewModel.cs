@@ -28,7 +28,7 @@ public class FieldViewModel : INotifyPropertyChanged
     public event EventHandler? CheckedChanged;
 }
 
-public partial class CarlaViewModel : ObservableObject
+public partial class CarlaTelViewModel : ObservableObject
 {
     public bool IsAvailable => _client.IsAvailable;
     
@@ -41,7 +41,7 @@ public partial class CarlaViewModel : ObservableObject
 
     public ObservableCollection<FieldViewModel> Fields { get; } = [];
 
-    public CarlaViewModel(GrpcClients.CarlaClient carlaClient)
+    public CarlaTelViewModel(GrpcClients.CarlaTelClient carlaClient)
     {
         _client = carlaClient;
         _client.AvailabilityChanged += (s, e) =>
@@ -73,7 +73,7 @@ public partial class CarlaViewModel : ObservableObject
 
     #region Internal
 
-    readonly GrpcClients.CarlaClient _client;
+    readonly GrpcClients.CarlaTelClient _client;
 
     partial void OnIsStreamingChanging(bool oldValue, bool newValue)
     {
@@ -94,7 +94,7 @@ public partial class CarlaViewModel : ObservableObject
         IsLogging = _client.IsLogging;
     }
 
-    private void SetData(Carla.Data data)
+    private void SetData(CarlaTel.Data data)
     {
         var sb = new StringBuilder();
         foreach (var kv in data.Values)

@@ -11,7 +11,7 @@ public partial class MainViewModel(
     DrivingViewModel drivingVm,
     TobiiEyeXViewModel tobiiEyeXVm,
     CameraViewModel cameraVm,
-    CarlaViewModel carlaVm,
+    CarlaTelViewModel carlaTelVm,
     CarlaLibViewModel carlaLibVm)
 {
     public LeapMotionViewModel LeapMotion { get; } = leapMotionVm;
@@ -24,6 +24,6 @@ public partial class MainViewModel(
     public DrivingViewModel Driving { get; } = drivingVm;
     public TobiiEyeXViewModel TobiiEyeX { get; } = tobiiEyeXVm;
     public CameraViewModel Camera { get; } = cameraVm;
-    public CarlaViewModel Carla { get; } = carlaVm;
+    public CarlaTelViewModel CarlaTel { get; } = carlaTelVm;
     public CarlaLibViewModel CarlaLib { get; } = carlaLibVm;
 }

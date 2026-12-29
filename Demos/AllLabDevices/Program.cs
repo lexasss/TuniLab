@@ -108,7 +108,7 @@ internal class Program
                 throw new InvalidOperationException("One or more required assets are not located in the Server's folder.\n" + 
                     "Please copy the missing files to the Server's media/sounds folder from the Assets folder.");
 
-            if (requiredClients.Any(rc => rc == typeof(CarlaClient)))
+            if (requiredClients.Any(rc => rc == typeof(CarlaTelClient)))
                 Console.WriteLine("Run CARLA and start driving.\n");
         }
         catch (Exception ex)
@@ -151,8 +151,8 @@ internal class Program
         services.AddSingleton<ServerClient>();
 
         services.AddSingleton<TensionRClient>();
-        services.AddSingleton<CarlaClient>(sp => {
-            var carlaClient = new CarlaClient(
+        services.AddSingleton<CarlaTelClient>(sp => {
+            var carlaClient = new CarlaTelClient(
                 sp.GetRequiredService<IOptions<GrpcSettings>>()
             );
             carlaClient.AvailabilityChanged += (s, e) =>
@@ -170,7 +170,7 @@ internal class Program
         services.AddSingleton<SmartEyeClient>();
 
         services.AddSingleton<IClient>(sp => sp.GetRequiredService<TensionRClient>());
-        services.AddSingleton<IClient>(sp => sp.GetRequiredService<CarlaClient>());
+        services.AddSingleton<IClient>(sp => sp.GetRequiredService<CarlaTelClient>());
         services.AddSingleton<IClient>(sp => sp.GetRequiredService<ScreenClient>());
         services.AddSingleton<IClient>(sp => sp.GetRequiredService<DrivingClient>());
         services.AddSingleton<IClient>(sp => sp.GetRequiredService<SoundPlayerClient>());

@@ -62,10 +62,10 @@
             Grid.RowSpan="2"
             DataContext="{Binding Driving}" />
 
-        <views:Carla 
+        <views:CarlaTel 
             Grid.Row="0" 
             Grid.Column="6"
-            DataContext="{Binding Carla}" />
+            DataContext="{Binding CarlaTel}" />
         
         <views:CarlaLib 
             Grid.Row="1" 
